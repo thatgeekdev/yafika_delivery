@@ -6,6 +6,7 @@ import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/register_screen.dart';
 import '../../features/auth/presentation/reset_password_screen.dart';
 import '../../features/auth/presentation/splash_screen.dart';
+import '../../features/cart/presentation/cart_screen.dart';
 import '../../features/catalog/presentation/store_list_screen.dart';
 import '../../features/catalog/presentation/store_screen.dart';
 import '../../features/diagnostics/presentation/diagnostics_screen.dart';
@@ -19,6 +20,8 @@ abstract final class AppRoutes {
   static const String splash = '/arranque';
   static const String home = '/';
   static const String account = '/conta';
+  static const String cart = '/carrinho';
+  static const String checkout = '/finalizar';
   static const String storePrefix = '/lojas';
   static const String login = '/entrar';
   static const String register = '/registar';
@@ -48,6 +51,7 @@ String? sessionRedirect(
       AppRoutes.public.contains(location) ||
               (guestBrowsing &&
                   (location == AppRoutes.home ||
+                      location == AppRoutes.cart ||
                       location.startsWith('${AppRoutes.storePrefix}/')))
           ? null
           : AppRoutes.login,
@@ -82,6 +86,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => ref.read(appFlavorProvider) == AppFlavor.cliente
             ? const StoreListScreen()
             : const HomeScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.cart,
+        builder: (context, state) => const CartScreen(),
       ),
       GoRoute(
         path: AppRoutes.account,

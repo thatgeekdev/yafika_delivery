@@ -6,6 +6,7 @@ import 'package:yafika_delivery/core/config/app_flavor.dart';
 import 'package:yafika_delivery/core/config/config_providers.dart';
 import 'package:yafika_delivery/core/network/api_exception.dart';
 import 'package:yafika_delivery/core/session/session_controller.dart';
+import 'package:yafika_delivery/features/cart/data/cart_store.dart';
 import 'package:yafika_delivery/features/catalog/data/catalog_repository.dart';
 
 import '../../support/catalog_fakes.dart';
@@ -23,6 +24,7 @@ Future<FakeCatalogRepository> pumpApp(
         appFlavorProvider.overrideWithValue(AppFlavor.cliente),
         sessionControllerProvider.overrideWith(() => FakeSession(session)),
         catalogRepositoryProvider.overrideWithValue(repo),
+        cartStoreProvider.overrideWithValue(InMemoryCartStore()),
       ],
       child: const YafikaApp(),
     ),
