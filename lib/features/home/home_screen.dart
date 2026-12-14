@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/config/config_providers.dart';
+import '../../core/router/app_router.dart';
 
 /// First screen of both apps while the real flows are being built.
 class HomeScreen extends ConsumerWidget {
@@ -22,10 +24,15 @@ class HomeScreen extends ConsumerWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
-                  Icons.delivery_dining_rounded,
-                  size: 88,
-                  color: theme.colorScheme.primary,
+                // Long-press opens the hidden diagnostics screen (support).
+                GestureDetector(
+                  key: const Key('home-logo'),
+                  onLongPress: () => context.push(AppRoutes.diagnostics),
+                  child: Icon(
+                    Icons.delivery_dining_rounded,
+                    size: 88,
+                    color: theme.colorScheme.primary,
+                  ),
                 ),
                 const SizedBox(height: 16),
                 Text(

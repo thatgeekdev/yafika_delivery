@@ -1,8 +1,11 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yafika_delivery/app.dart';
 import 'package:yafika_delivery/core/config/app_flavor.dart';
 import 'package:yafika_delivery/core/config/config_providers.dart';
+import 'package:yafika_delivery/features/diagnostics/data/health_repository.dart';
+import 'package:yafika_delivery/features/diagnostics/data/health_status.dart';
 import 'package:yafika_delivery/features/home/home_screen.dart';
 
 void main() {
@@ -23,4 +26,35 @@ void main() {
       expect(find.text(flavor.audienceLabel), findsOneWidget);
     });
   }
+
+  testWidgets('long-pressing the logo opens the diagnostics screen', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appFlavorProvider.overrideWithValue(AppFlavor.cliente),
+          healthRepositoryProvider.overrideWithValue(_OkHealthRepository()),
+        ],
+        child: const YafikaApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.longPress(find.byKey(const Key('home-logo')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Diagnóstico'), findsOneWidget);
+    expect(find.text('API OK'), findsOneWidget);
+  });
+}
+
+class _OkHealthRepository implements HealthRepository {
+  @override
+  Future<HealthStatus> fetch() async => const HealthStatus(
+    status: 'ok',
+    version: '0.1.0',
+    environment: 'local',
+    databaseOk: true,
+  );
 }
