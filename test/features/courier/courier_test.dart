@@ -30,7 +30,7 @@ Future<Harness> pumpCourier(WidgetTester tester, FakeCourierRepository repo) asy
     ProviderScope(
       overrides: [
         appFlavorProvider.overrideWithValue(AppFlavor.entregador),
-        sessionControllerProvider.overrideWith(() => FakeSession(const SignedIn(testUser))),
+        sessionControllerProvider.overrideWith(() => FakeSession(const SignedIn(courierUser))),
         courierRepositoryProvider.overrideWithValue(repo),
         locationServiceProvider.overrideWithValue(FakeLocation()),
         mapLauncherProvider.overrideWithValue(h.map),

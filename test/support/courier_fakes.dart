@@ -1,8 +1,11 @@
 import 'package:yafika_delivery/core/location/location_service.dart';
 import 'package:yafika_delivery/core/network/api_exception.dart';
+import 'package:yafika_delivery/features/auth/data/auth_user.dart';
+import 'package:yafika_delivery/features/courier/data/application_repository.dart';
 import 'package:yafika_delivery/features/courier/data/courier_models.dart';
 import 'package:yafika_delivery/features/courier/data/courier_repository.dart';
 import 'package:yafika_delivery/features/courier/presentation/courier_providers.dart';
+import 'package:yafika_delivery/features/courier/presentation/photo_picker.dart';
 
 CourierOffer testOffer({
   int id = 5,
@@ -185,5 +188,56 @@ class FakePhoneLauncher implements PhoneLauncher {
   Future<bool> call(String phone) async {
     called.add(phone);
     return true;
+  }
+}
+
+/// An approved courier: the server gave the role when the application was approved.
+const courierUser = AuthUser(
+  id: 30,
+  name: 'João Macuácua',
+  phone: '+258851112233',
+  status: 'active',
+  roles: ['entregador'],
+);
+
+class FakeApplicationRepository implements ApplicationRepository {
+  FakeApplicationRepository({this.application});
+
+  CourierApplication? application;
+  ApiException? submitError;
+  ApiException? fetchError;
+
+  final List<({String vehicle, String? plate, String document, String face})> submitted = [];
+
+  @override
+  Future<CourierApplication?> fetch() async {
+    if (fetchError != null) throw fetchError!;
+    return application;
+  }
+
+  @override
+  Future<CourierApplication> submit({
+    required String vehicleType,
+    String? plate,
+    required String documentPhotoPath,
+    required String facePhotoPath,
+  }) async {
+    if (submitError != null) throw submitError!;
+    submitted.add((vehicle: vehicleType, plate: plate, document: documentPhotoPath, face: facePhotoPath));
+    application = CourierApplication(status: 'pending', vehicleType: vehicleType, plate: plate);
+    return application!;
+  }
+}
+
+class FakePhotoPicker implements PhotoPicker {
+  FakePhotoPicker([List<String?>? paths]) : paths = paths ?? ['/tmp/doc.jpg', '/tmp/face.jpg'];
+
+  final List<String?> paths;
+  final List<PhotoSource> sources = [];
+
+  @override
+  Future<String?> pick(PhotoSource source) async {
+    sources.add(source);
+    return paths.isEmpty ? null : paths.removeAt(0);
   }
 }

@@ -11,7 +11,7 @@ import '../../features/auth/presentation/splash_screen.dart';
 import '../../features/cart/presentation/cart_screen.dart';
 import '../../features/checkout/presentation/checkout_screen.dart';
 import '../../features/courier/presentation/active_delivery_screen.dart';
-import '../../features/courier/presentation/courier_home_screen.dart';
+import '../../features/courier/presentation/courier_gate.dart';
 import '../../features/courier/presentation/earnings_screen.dart';
 import '../../features/catalog/presentation/store_list_screen.dart';
 import '../../features/catalog/presentation/store_screen.dart';
@@ -98,7 +98,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         // Customers start on the stores; couriers on their own home.
         builder: (context, state) => ref.read(appFlavorProvider) == AppFlavor.cliente
             ? const StoreListScreen()
-            : const CourierHomeScreen(),
+            : const CourierGate(),
       ),
       GoRoute(
         path: AppRoutes.activeDelivery,
