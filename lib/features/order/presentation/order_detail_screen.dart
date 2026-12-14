@@ -7,6 +7,7 @@ import '../../../core/format/dates.dart';
 import '../../../core/format/money.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/widgets/async_views.dart';
+import '../../courier/presentation/courier_providers.dart' show mapLauncherProvider, phoneLauncherProvider;
 import '../data/order_models.dart';
 import '../data/order_repository.dart';
 import 'order_providers.dart';
@@ -31,6 +32,7 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
       final order = ref.read(orderProvider(widget.orderId)).valueOrNull;
       if (order != null && order.isActive) {
         ref.invalidate(orderProvider(widget.orderId));
+        ref.invalidate(orderDeliveryProvider(widget.orderId));
       }
     });
   }
@@ -85,6 +87,7 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
             children: [
               _StatusHeader(order: o),
               const SizedBox(height: 16),
+              _DeliverySection(orderId: o.id),
               _Timeline(order: o),
               const SizedBox(height: 24),
               _Summary(order: o),
@@ -133,6 +136,88 @@ class _StatusHeader extends StatelessWidget {
           if (order.estimatedPrepMinutes != null && order.isActive)
             Text('Preparação estimada: ${order.estimatedPrepMinutes} min'),
         ],
+      ),
+    );
+  }
+}
+
+/// Courier, position and confirmation code while the delivery is in progress.
+class _DeliverySection extends ConsumerWidget {
+  const _DeliverySection({required this.orderId});
+
+  final int orderId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final delivery = ref.watch(orderDeliveryProvider(orderId)).valueOrNull;
+    if (delivery == null || !delivery.hasCourier) return const SizedBox.shrink();
+
+    final theme = Theme.of(context);
+
+    return Card(
+      key: const Key('delivery-section'),
+      margin: const EdgeInsets.only(bottom: 16),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('O seu entregador', style: theme.textTheme.titleMedium),
+            const SizedBox(height: 4),
+            Text(
+              delivery.courierName!,
+              key: const Key('courier-name'),
+              style: theme.textTheme.titleLarge,
+            ),
+            Text(
+              [
+                vehicleLabel(delivery.vehicle),
+                if (delivery.plate != null && delivery.plate!.isNotEmpty) delivery.plate!,
+              ].join(' · '),
+              key: const Key('courier-vehicle'),
+            ),
+            Wrap(
+              spacing: 8,
+              children: [
+                if (delivery.courierPhone != null)
+                  TextButton.icon(
+                    key: const Key('courier-call'),
+                    icon: const Icon(Icons.call_outlined),
+                    label: const Text('Ligar'),
+                    onPressed: () =>
+                        ref.read(phoneLauncherProvider).call(delivery.courierPhone!),
+                  ),
+                if (delivery.hasPosition)
+                  TextButton.icon(
+                    key: const Key('courier-map'),
+                    icon: const Icon(Icons.map_outlined),
+                    label: const Text('Ver no mapa'),
+                    onPressed: () => ref
+                        .read(mapLauncherProvider)
+                        .open(delivery.latitude!, delivery.longitude!),
+                  ),
+              ],
+            ),
+            if (delivery.code != null) ...[
+              const Divider(),
+              Text(
+                'Código de entrega',
+                style: theme.textTheme.labelLarge,
+              ),
+              Text(
+                delivery.code!,
+                key: const Key('delivery-code-value'),
+                style: theme.textTheme.displaySmall?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 8,
+                ),
+              ),
+              const Text(
+                'Diga este código ao entregador só quando receber o seu pedido.',
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }

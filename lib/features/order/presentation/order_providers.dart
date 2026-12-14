@@ -14,3 +14,8 @@ final ordersProvider = FutureProvider.autoDispose<List<Order>>(
 final orderProvider = FutureProvider.autoDispose.family<Order, int>(
   (ref, id) => ref.watch(orderRepositoryProvider).get(id),
 );
+
+/// The delivery of an order (courier, position, code), or null if it has none yet.
+final orderDeliveryProvider = FutureProvider.autoDispose.family<OrderDelivery?, int>(
+  (ref, id) => ref.watch(orderRepositoryProvider).delivery(id),
+);

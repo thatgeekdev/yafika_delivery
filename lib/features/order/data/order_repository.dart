@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_client.dart';
+import '../../../core/network/api_exception.dart';
 import '../../../core/network/network_providers.dart';
 import '../../cart/domain/cart.dart';
 import 'order_models.dart';
@@ -73,6 +74,17 @@ class OrderRepository {
   Future<Order> get(int id) async {
     final response = await _api.get('/orders/$id');
     return Order.fromJson(response.dataAsMap);
+  }
+
+  /// The delivery of an order, or null while the order has none yet.
+  Future<OrderDelivery?> delivery(int id) async {
+    try {
+      final response = await _api.get('/orders/$id/delivery');
+      return OrderDelivery.fromJson(response.dataAsMap);
+    } on ApiException catch (e) {
+      if (e.code == 'delivery_not_found') return null;
+      rethrow;
+    }
   }
 
   Future<Order> cancel(int id, String reason) async {
