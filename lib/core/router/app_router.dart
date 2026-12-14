@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/address/presentation/address_form_screen.dart';
+import '../../features/address/presentation/addresses_screen.dart';
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/register_screen.dart';
 import '../../features/auth/presentation/reset_password_screen.dart';
@@ -22,6 +24,9 @@ abstract final class AppRoutes {
   static const String account = '/conta';
   static const String cart = '/carrinho';
   static const String checkout = '/finalizar';
+  static const String orders = '/pedidos';
+  static const String addresses = '/moradas';
+  static const String addressNew = '/moradas/nova';
   static const String storePrefix = '/lojas';
   static const String login = '/entrar';
   static const String register = '/registar';
@@ -90,6 +95,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.cart,
         builder: (context, state) => const CartScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.addresses,
+        builder: (context, state) =>
+            AddressesScreen(pick: state.uri.queryParameters['pick'] == '1'),
+      ),
+      GoRoute(
+        path: AppRoutes.addressNew,
+        builder: (context, state) => const AddressFormScreen(),
       ),
       GoRoute(
         path: AppRoutes.account,
