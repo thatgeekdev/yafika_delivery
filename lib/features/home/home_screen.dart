@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/config/config_providers.dart';
 import '../../core/router/app_router.dart';
+import '../../core/session/session_controller.dart';
 
 /// First screen of both apps while the real flows are being built.
 class HomeScreen extends ConsumerWidget {
@@ -15,6 +16,7 @@ class HomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final flavor = ref.watch(appFlavorProvider);
     final theme = Theme.of(context);
+    final session = ref.watch(sessionControllerProvider);
 
     return Scaffold(
       body: SafeArea(
@@ -50,6 +52,20 @@ class HomeScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 24),
                 Chip(label: Text(flavor.audienceLabel)),
+                if (session is SignedIn) ...[
+                  const SizedBox(height: 24),
+                  Text(
+                    'Olá, ${session.user.firstName}!',
+                    key: const Key('home-greeting'),
+                    style: theme.textTheme.titleLarge,
+                  ),
+                  TextButton(
+                    key: const Key('home-logout'),
+                    onPressed: () =>
+                        ref.read(sessionControllerProvider.notifier).logout(),
+                    child: const Text('Sair'),
+                  ),
+                ],
               ],
             ),
           ),

@@ -1,22 +1,77 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/auth/presentation/login_screen.dart';
+import '../../features/auth/presentation/register_screen.dart';
+import '../../features/auth/presentation/reset_password_screen.dart';
+import '../../features/auth/presentation/splash_screen.dart';
 import '../../features/diagnostics/presentation/diagnostics_screen.dart';
 import '../../features/home/home_screen.dart';
+import '../session/session_controller.dart';
 
 /// Route paths, kept in one place so screens never hard-code strings.
 abstract final class AppRoutes {
+  static const String splash = '/arranque';
   static const String home = '/';
+  static const String login = '/entrar';
+  static const String register = '/registar';
+  static const String resetPassword = '/recuperar';
   static const String diagnostics = '/diagnostico';
+
+  /// Reachable without a session.
+  static const Set<String> public = {login, register, resetPassword};
+}
+
+/// Decides where the user must be, given the session. Pure, so it is easy to test.
+/// Returns null to stay on [location].
+String? sessionRedirect(SessionState session, String location) {
+  // Support screen: always reachable.
+  if (location == AppRoutes.diagnostics) return null;
+
+  return switch (session) {
+    SessionLoading() => location == AppRoutes.splash ? null : AppRoutes.splash,
+    SignedOut() =>
+      AppRoutes.public.contains(location) ? null : AppRoutes.login,
+    SignedIn() =>
+      (AppRoutes.public.contains(location) || location == AppRoutes.splash)
+          ? AppRoutes.home
+          : null,
+  };
 }
 
 final appRouterProvider = Provider<GoRouter>((ref) {
+  // Tells go_router to re-run `redirect` whenever the session changes.
+  final refresh = ValueNotifier<int>(0);
+  ref.listen<SessionState>(sessionControllerProvider, (_, _) => refresh.value++);
+
   final router = GoRouter(
-    initialLocation: AppRoutes.home,
+    initialLocation: AppRoutes.splash,
+    refreshListenable: refresh,
+    redirect: (context, state) => sessionRedirect(
+      ref.read(sessionControllerProvider),
+      state.uri.path,
+    ),
     routes: [
+      GoRoute(
+        path: AppRoutes.splash,
+        builder: (context, state) => const SplashScreen(),
+      ),
       GoRoute(
         path: AppRoutes.home,
         builder: (context, state) => const HomeScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.login,
+        builder: (context, state) => const LoginScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.register,
+        builder: (context, state) => const RegisterScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.resetPassword,
+        builder: (context, state) => const ResetPasswordScreen(),
       ),
       GoRoute(
         path: AppRoutes.diagnostics,
@@ -24,6 +79,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
     ],
   );
-  ref.onDispose(router.dispose);
+  ref.onDispose(() {
+    router.dispose();
+    refresh.dispose();
+  });
   return router;
 });
