@@ -10,6 +10,9 @@ import '../../features/auth/presentation/reset_password_screen.dart';
 import '../../features/auth/presentation/splash_screen.dart';
 import '../../features/cart/presentation/cart_screen.dart';
 import '../../features/checkout/presentation/checkout_screen.dart';
+import '../../features/courier/presentation/active_delivery_screen.dart';
+import '../../features/courier/presentation/courier_home_screen.dart';
+import '../../features/courier/presentation/earnings_screen.dart';
 import '../../features/catalog/presentation/store_list_screen.dart';
 import '../../features/catalog/presentation/store_screen.dart';
 import '../../features/diagnostics/presentation/diagnostics_screen.dart';
@@ -34,6 +37,8 @@ abstract final class AppRoutes {
   static const String login = '/entrar';
   static const String register = '/registar';
   static const String resetPassword = '/recuperar';
+  static const String activeDelivery = '/entrega';
+  static const String earnings = '/ganhos';
   static const String diagnostics = '/diagnostico';
 
   /// Reachable without a session.
@@ -93,7 +98,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         // Customers start on the stores; couriers on their own home.
         builder: (context, state) => ref.read(appFlavorProvider) == AppFlavor.cliente
             ? const StoreListScreen()
-            : const HomeScreen(),
+            : const CourierHomeScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.activeDelivery,
+        builder: (context, state) => const ActiveDeliveryScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.earnings,
+        builder: (context, state) => const EarningsScreen(),
       ),
       GoRoute(
         path: AppRoutes.cart,
