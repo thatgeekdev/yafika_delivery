@@ -14,7 +14,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          appFlavorProvider.overrideWithValue(AppFlavor.cliente),
+          appFlavorProvider.overrideWithValue(AppFlavor.entregador),
           sessionControllerProvider.overrideWith(() => fake),
         ],
         child: const YafikaApp(),

@@ -4,10 +4,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yafika_delivery/app.dart';
 import 'package:yafika_delivery/core/config/app_flavor.dart';
 import 'package:yafika_delivery/core/config/config_providers.dart';
+import 'package:yafika_delivery/features/catalog/data/catalog_repository.dart';
 import 'package:yafika_delivery/features/diagnostics/data/health_repository.dart';
 import 'package:yafika_delivery/features/diagnostics/data/health_status.dart';
 import 'package:yafika_delivery/features/home/home_screen.dart';
 
+import 'support/catalog_fakes.dart';
 import 'support/session_fakes.dart';
 
 void main() {
@@ -20,15 +22,21 @@ void main() {
           overrides: [
             appFlavorProvider.overrideWithValue(flavor),
             signedInSession(),
+            catalogRepositoryProvider.overrideWithValue(FakeCatalogRepository()),
           ],
           child: const YafikaApp(),
         ),
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Yafika'), findsOneWidget);
-      expect(find.text(HomeScreen.slogan), findsOneWidget);
-      expect(find.text(flavor.audienceLabel), findsOneWidget);
+      if (flavor == AppFlavor.cliente) {
+        // Customers start on the stores.
+        expect(find.text('Pizzaria Beira'), findsOneWidget);
+      } else {
+        expect(find.text('Yafika'), findsOneWidget);
+        expect(find.text(HomeScreen.slogan), findsOneWidget);
+        expect(find.text(flavor.audienceLabel), findsOneWidget);
+      }
     });
   }
 
@@ -38,7 +46,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          appFlavorProvider.overrideWithValue(AppFlavor.cliente),
+          appFlavorProvider.overrideWithValue(AppFlavor.entregador),
           signedInSession(),
           healthRepositoryProvider.overrideWithValue(_OkHealthRepository()),
         ],

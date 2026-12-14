@@ -52,7 +52,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     return AuthScaffold(
       title: 'Entrar',
       subtitle: 'Use o seu telefone e a sua palavra-passe.',
-      showBack: false,
+      showBack: context.canPop(),
       children: [
         if (_error != null) ErrorBanner(_error!),
         Form(
