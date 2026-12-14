@@ -14,6 +14,8 @@ import '../../features/catalog/presentation/store_list_screen.dart';
 import '../../features/catalog/presentation/store_screen.dart';
 import '../../features/diagnostics/presentation/diagnostics_screen.dart';
 import '../../features/home/home_screen.dart';
+import '../../features/order/presentation/order_detail_screen.dart';
+import '../../features/order/presentation/orders_screen.dart';
 import '../config/app_flavor.dart';
 import '../config/config_providers.dart';
 import '../session/session_controller.dart';
@@ -100,6 +102,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.checkout,
         builder: (context, state) => const CheckoutScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.orders,
+        builder: (context, state) => const OrdersScreen(),
+      ),
+      GoRoute(
+        path: '${AppRoutes.orders}/:id',
+        builder: (context, state) => OrderDetailScreen(
+          orderId: int.tryParse(state.pathParameters['id'] ?? '') ?? 0,
+        ),
       ),
       GoRoute(
         path: AppRoutes.addresses,

@@ -139,6 +139,8 @@ void main() {
     expect(call.notes, 'sem picante');
     expect(call.key, 'key-1-abcdefgh');
     expect(h.cart.saved.isEmpty, true);
+    // And the customer lands on the new order.
+    expect(find.text('YF-000009'), findsWidgets);
   });
 
   testWidgets('tapping Confirm twice creates a single order', (tester) async {

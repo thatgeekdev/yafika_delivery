@@ -67,6 +67,11 @@ class HomeScreen extends ConsumerWidget {
                       onPressed: () => context.push(AppRoutes.addresses),
                       child: const Text('As minhas moradas'),
                     ),
+                    TextButton(
+                      key: const Key('home-orders'),
+                      onPressed: () => context.push(AppRoutes.orders),
+                      child: const Text('Os meus pedidos'),
+                    ),
                   ],
                   TextButton(
                     key: const Key('home-logout'),
