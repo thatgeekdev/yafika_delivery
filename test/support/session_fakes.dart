@@ -57,5 +57,5 @@ class FakeSession extends SessionController {
   }
 }
 
-dynamic signedInSession() =>
+Override signedInSession() =>
     sessionControllerProvider.overrideWith(() => FakeSession(const SignedIn(testUser)));
