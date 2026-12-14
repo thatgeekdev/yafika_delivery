@@ -102,7 +102,9 @@ class FakeOrderRepository implements OrderRepository {
     placeCalls.add((quoteId: quoteId, key: idempotencyKey, notes: notes));
     if (placeGate != null) await placeGate!.future;
     if (placeErrors.isNotEmpty) throw placeErrors.removeAt(0);
-    return testOrder();
+    final placed = testOrder();
+    orders.add(placed);
+    return placed;
   }
 
   @override
