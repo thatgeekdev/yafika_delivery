@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/config/app_flavor.dart';
 import '../../core/config/config_providers.dart';
 import '../../core/router/app_router.dart';
 import '../../core/session/session_controller.dart';
@@ -60,6 +61,18 @@ class HomeScreen extends ConsumerWidget {
                     key: const Key('home-greeting'),
                     style: theme.textTheme.titleLarge,
                   ),
+                  if (flavor == AppFlavor.cliente) ...[
+                    TextButton(
+                      key: const Key('home-addresses'),
+                      onPressed: () => context.push(AppRoutes.addresses),
+                      child: const Text('As minhas moradas'),
+                    ),
+                    TextButton(
+                      key: const Key('home-orders'),
+                      onPressed: () => context.push(AppRoutes.orders),
+                      child: const Text('Os meus pedidos'),
+                    ),
+                  ],
                   TextButton(
                     key: const Key('home-logout'),
                     onPressed: () =>

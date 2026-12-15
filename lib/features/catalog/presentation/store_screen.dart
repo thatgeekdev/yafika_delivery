@@ -3,6 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/format/money.dart';
 import '../../../core/widgets/async_views.dart';
+import '../../cart/presentation/cart_controller.dart';
+import '../../cart/presentation/cart_screen.dart';
+import '../domain/product_selection.dart';
 import '../data/catalog_models.dart';
 import 'catalog_providers.dart';
 import 'product_sheet.dart';
@@ -21,6 +24,7 @@ class StoreScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(title: Text(store.valueOrNull?.name ?? 'Loja')),
+      bottomNavigationBar: CartBar(storeId: storeId),
       body: store.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => ErrorView(
@@ -69,7 +73,7 @@ class StoreScreen extends ConsumerWidget {
                       ]
                     : [
                         for (final section in m.sections)
-                          ..._section(context, s, section),
+                          ..._section(context, ref, s, section),
                       ],
               ),
             ],
@@ -79,7 +83,12 @@ class StoreScreen extends ConsumerWidget {
     );
   }
 
-  List<Widget> _section(BuildContext context, Store store, MenuSection section) {
+  List<Widget> _section(
+    BuildContext context,
+    WidgetRef ref,
+    Store store,
+    MenuSection section,
+  ) {
     return [
       if (section.name != null)
         Padding(
@@ -94,7 +103,15 @@ class StoreScreen extends ConsumerWidget {
       for (final product in section.products)
         ProductTile(
           product: product,
-          onTap: () => showProductSheet(context, store: store, product: product),
+          onTap: () => showProductSheet(
+            context,
+            store: store,
+            product: product,
+            // Only stores that take orders can be ordered from.
+            onAdd: store.acceptingOrders
+                ? (selection) => addToCart(context, ref, store, selection)
+                : null,
+          ),
         ),
     ];
   }
@@ -191,5 +208,56 @@ class ProductTile extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// Adds to the cart; if the cart has another store's items, asks first.
+Future<void> addToCart(
+  BuildContext context,
+  WidgetRef ref,
+  Store store,
+  ProductSelection selection,
+) async {
+  final cart = ref.read(cartProvider.notifier);
+  final messenger = ScaffoldMessenger.of(context);
+
+  switch (cart.add(store, selection)) {
+    case AddResult.added:
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Adicionado ao carrinho.')),
+      );
+    case AddResult.full:
+      messenger.showSnackBar(
+        const SnackBar(content: Text('O carrinho está cheio.')),
+      );
+    case AddResult.differentStore:
+      final previous = ref.read(cartProvider).cart.storeName ?? 'outra loja';
+      final replace = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Começar um novo carrinho?'),
+          content: Text(
+            'O carrinho tem produtos de $previous. Só pode pedir de uma loja de cada vez.',
+          ),
+          actions: [
+            TextButton(
+              key: const Key('keep-cart'),
+              onPressed: () => Navigator.of(context).pop(false),
+              child: const Text('Manter'),
+            ),
+            FilledButton(
+              key: const Key('replace-cart'),
+              onPressed: () => Navigator.of(context).pop(true),
+              child: const Text('Novo carrinho'),
+            ),
+          ],
+        ),
+      );
+      if (replace == true) {
+        cart.replaceWith(store, selection);
+        messenger.showSnackBar(
+          const SnackBar(content: Text('Adicionado ao novo carrinho.')),
+        );
+      }
   }
 }

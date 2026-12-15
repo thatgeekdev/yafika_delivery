@@ -64,6 +64,14 @@ class ApiClient {
     );
   }
 
+  Future<ApiResponse> patch(String path, {Object? data, Options? options}) {
+    return _send(() => _dio.patch<Object?>(path, data: data, options: options));
+  }
+
+  Future<ApiResponse> delete(String path, {Options? options}) {
+    return _send(() => _dio.delete<Object?>(path, options: options));
+  }
+
   Future<ApiResponse> _send(Future<Response<Object?>> Function() call) async {
     try {
       final response = await call();

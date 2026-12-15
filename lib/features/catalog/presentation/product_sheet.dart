@@ -65,6 +65,19 @@ class _ProductDetailSheetState extends State<ProductDetailSheet> {
                   formatMoney(product.priceMinor, currency: currency),
                   style: theme.textTheme.titleMedium,
                 ),
+                if (widget.onAdd != null) ...[
+                  const SizedBox(height: 16),
+                  TextField(
+                    key: const Key('product-note'),
+                    maxLength: 140,
+                    onChanged: (v) =>
+                        setState(() => _selection = _selection.withNote(v)),
+                    decoration: const InputDecoration(
+                      labelText: 'Nota para a loja (opcional)',
+                      hintText: 'Ex.: sem cebola',
+                    ),
+                  ),
+                ],
                 for (final group in product.optionGroups) ...[
                   const SizedBox(height: 16),
                   _GroupHeader(group: group),
