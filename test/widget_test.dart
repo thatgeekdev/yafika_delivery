@@ -8,6 +8,8 @@ import 'package:yafika_delivery/features/diagnostics/data/health_repository.dart
 import 'package:yafika_delivery/features/diagnostics/data/health_status.dart';
 import 'package:yafika_delivery/features/home/home_screen.dart';
 
+import 'support/session_fakes.dart';
+
 void main() {
   for (final flavor in AppFlavor.values) {
     testWidgets('the ${flavor.name} app starts on the home screen', (
@@ -15,7 +17,10 @@ void main() {
     ) async {
       await tester.pumpWidget(
         ProviderScope(
-          overrides: [appFlavorProvider.overrideWithValue(flavor)],
+          overrides: [
+            appFlavorProvider.overrideWithValue(flavor),
+            signedInSession(),
+          ],
           child: const YafikaApp(),
         ),
       );
@@ -34,6 +39,7 @@ void main() {
       ProviderScope(
         overrides: [
           appFlavorProvider.overrideWithValue(AppFlavor.cliente),
+          signedInSession(),
           healthRepositoryProvider.overrideWithValue(_OkHealthRepository()),
         ],
         child: const YafikaApp(),

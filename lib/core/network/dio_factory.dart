@@ -1,10 +1,19 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
+import '../session/token_store.dart';
+import 'auth_interceptor.dart';
 import 'request_id_interceptor.dart';
 
 /// Builds the Dio instance used for every call to the Yafika API.
-Dio createDio({required String baseUrl, HttpClientAdapter? adapter}) {
+Dio createDio({
+  required String baseUrl,
+  HttpClientAdapter? adapter,
+  TokenStore? tokenStore,
+  FutureOr<void> Function()? onUnauthorized,
+}) {
   final dio = Dio(
     BaseOptions(
       baseUrl: baseUrl,
@@ -21,6 +30,12 @@ Dio createDio({required String baseUrl, HttpClientAdapter? adapter}) {
   }
 
   dio.interceptors.add(RequestIdInterceptor());
+
+  if (tokenStore != null) {
+    dio.interceptors.add(
+      AuthInterceptor(tokenStore: tokenStore, onUnauthorized: onUnauthorized),
+    );
+  }
 
   if (kDebugMode) {
     // Method, URL and status only: bodies may carry personal data or tokens.
