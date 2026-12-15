@@ -209,3 +209,69 @@ String orderStatusLabel(String status) => switch (status) {
   'cancelled' => 'Cancelado',
   _ => 'Em curso',
 };
+
+/// How the delivery of an order is going, for the customer.
+///
+/// While it is in progress the server also sends the courier, the last
+/// position and the confirmation code; afterwards it sends none of them.
+class OrderDelivery {
+  const OrderDelivery({
+    required this.status,
+    this.courierName,
+    this.courierPhone,
+    this.vehicle,
+    this.plate,
+    this.latitude,
+    this.longitude,
+    this.locatedAt,
+    this.code,
+    this.deliveredAt,
+  });
+
+  final String status;
+  final String? courierName;
+  final String? courierPhone;
+  final String? vehicle;
+  final String? plate;
+  final double? latitude;
+  final double? longitude;
+  final DateTime? locatedAt;
+
+  /// The 4-digit code the customer tells the courier at the door.
+  final String? code;
+  final DateTime? deliveredAt;
+
+  bool get hasCourier => courierName != null;
+  bool get hasPosition => latitude != null && longitude != null;
+  bool get isFinished => const {'delivered', 'failed', 'cancelled'}.contains(status);
+
+  factory OrderDelivery.fromJson(Map<String, Object?> json) {
+    final courier = json['courier'] is Map
+        ? (json['courier'] as Map).map((k, v) => MapEntry(k.toString(), v))
+        : const <String, Object?>{};
+    final position = courier['position'] is Map
+        ? (courier['position'] as Map).map((k, v) => MapEntry(k.toString(), v))
+        : const <String, Object?>{};
+
+    return OrderDelivery(
+      status: json['status'].toString(),
+      courierName: courier['name']?.toString(),
+      courierPhone: courier['phone']?.toString(),
+      vehicle: courier['vehicle']?.toString(),
+      plate: courier['plate']?.toString(),
+      latitude: position['latitude'] == null ? null : (position['latitude'] as num).toDouble(),
+      longitude: position['longitude'] == null ? null : (position['longitude'] as num).toDouble(),
+      locatedAt: position['located_at'] == null ? null : _date(position['located_at']),
+      code: json['code']?.toString(),
+      deliveredAt: json['delivered_at'] == null ? null : _date(json['delivered_at']),
+    );
+  }
+}
+
+/// Vehicle names as the courier registered them.
+String vehicleLabel(String? vehicle) => switch (vehicle) {
+  'mota' => 'Mota',
+  'bicicleta' => 'Bicicleta',
+  'carro' => 'Carro',
+  _ => 'Veículo',
+};

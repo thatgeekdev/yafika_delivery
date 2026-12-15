@@ -80,6 +80,7 @@ class FakeOrderRepository implements OrderRepository {
   ApiException? quoteError;
   int getCalls = 0;
   Order? current;
+  OrderDelivery? deliveryToReturn;
 
   @override
   Future<Quote> quote({
@@ -118,6 +119,9 @@ class FakeOrderRepository implements OrderRepository {
     getCalls++;
     return current ?? orders.firstWhere((o) => o.id == id);
   }
+
+  @override
+  Future<OrderDelivery?> delivery(int id) async => deliveryToReturn;
 
   @override
   Future<Order> cancel(int id, String reason) async {
