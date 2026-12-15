@@ -1,30 +1,60 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:yafika_delivery/main.dart';
+import 'package:yafika_delivery/app.dart';
+import 'package:yafika_delivery/core/config/app_flavor.dart';
+import 'package:yafika_delivery/core/config/config_providers.dart';
+import 'package:yafika_delivery/features/diagnostics/data/health_repository.dart';
+import 'package:yafika_delivery/features/diagnostics/data/health_status.dart';
+import 'package:yafika_delivery/features/home/home_screen.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  for (final flavor in AppFlavor.values) {
+    testWidgets('the ${flavor.name} app starts on the home screen', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [appFlavorProvider.overrideWithValue(flavor)],
+          child: const YafikaApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+      expect(find.text('Yafika'), findsOneWidget);
+      expect(find.text(HomeScreen.slogan), findsOneWidget);
+      expect(find.text(flavor.audienceLabel), findsOneWidget);
+    });
+  }
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-h
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  testWidgets('long-pressing the logo opens the diagnostics screen', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appFlavorProvider.overrideWithValue(AppFlavor.cliente),
+          healthRepositoryProvider.overrideWithValue(_OkHealthRepository()),
+        ],
+        child: const YafikaApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.longPress(find.byKey(const Key('home-logo')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Diagnóstico'), findsOneWidget);
+    expect(find.text('API OK'), findsOneWidget);
   });
+}
+
+class _OkHealthRepository implements HealthRepository {
+  @override
+  Future<HealthStatus> fetch() async => const HealthStatus(
+    status: 'ok',
+    version: '0.1.0',
+    environment: 'local',
+    databaseOk: true,
+  );
 }
