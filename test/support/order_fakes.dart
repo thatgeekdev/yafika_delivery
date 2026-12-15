@@ -81,6 +81,11 @@ class FakeOrderRepository implements OrderRepository {
   int getCalls = 0;
   Order? current;
   OrderDelivery? deliveryToReturn;
+  OrderRating? ratingToReturn;
+  ApiException? rateError;
+  final List<({int orderId, int storeRating, int? courierRating, String? comment})> rated = [];
+  List<OrderIssue> issuesToReturn = [];
+  final List<({int orderId, IssueCategory category, String description})> issuesOpened = [];
 
   @override
   Future<Quote> quote({
@@ -122,6 +127,47 @@ class FakeOrderRepository implements OrderRepository {
 
   @override
   Future<OrderDelivery?> delivery(int id) async => deliveryToReturn;
+
+  @override
+  Future<OrderRating?> rating(int orderId) async => ratingToReturn;
+
+  @override
+  Future<OrderRating> rate(
+    int orderId, {
+    required int storeRating,
+    int? courierRating,
+    String? comment,
+  }) async {
+    if (rateError != null) throw rateError!;
+    rated.add((orderId: orderId, storeRating: storeRating, courierRating: courierRating, comment: comment));
+    ratingToReturn = OrderRating(
+      orderId: orderId,
+      storeRating: storeRating,
+      courierRating: courierRating,
+      comment: comment,
+    );
+    return ratingToReturn!;
+  }
+
+  @override
+  Future<List<OrderIssue>> issues(int orderId) async => issuesToReturn;
+
+  @override
+  Future<OrderIssue> openIssue(
+    int orderId, {
+    required IssueCategory category,
+    required String description,
+  }) async {
+    issuesOpened.add((orderId: orderId, category: category, description: description));
+    final issue = OrderIssue(
+      id: issuesOpened.length,
+      category: category.apiValue,
+      description: description,
+      status: 'open',
+    );
+    issuesToReturn = [issue, ...issuesToReturn];
+    return issue;
+  }
 
   @override
   Future<Order> cancel(int id, String reason) async {

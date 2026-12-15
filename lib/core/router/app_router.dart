@@ -17,6 +17,7 @@ import '../../features/catalog/presentation/store_list_screen.dart';
 import '../../features/catalog/presentation/store_screen.dart';
 import '../../features/diagnostics/presentation/diagnostics_screen.dart';
 import '../../features/home/home_screen.dart';
+import '../../features/notifications/presentation/notifications_screen.dart';
 import '../../features/order/presentation/order_detail_screen.dart';
 import '../../features/order/presentation/orders_screen.dart';
 import '../config/app_flavor.dart';
@@ -31,6 +32,7 @@ abstract final class AppRoutes {
   static const String cart = '/carrinho';
   static const String checkout = '/finalizar';
   static const String orders = '/pedidos';
+  static const String notifications = '/notificacoes';
   static const String addresses = '/moradas';
   static const String addressNew = '/moradas/nova';
   static const String storePrefix = '/lojas';
@@ -119,6 +121,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.orders,
         builder: (context, state) => const OrdersScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.notifications,
+        builder: (context, state) => const NotificationsScreen(),
       ),
       GoRoute(
         path: '${AppRoutes.orders}/:id',

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/format/money.dart';
 import '../../../core/widgets/async_views.dart';
+import '../../../core/widgets/rating_badge.dart';
 import '../../cart/presentation/cart_controller.dart';
 import '../../cart/presentation/cart_screen.dart';
 import '../domain/product_selection.dart';
@@ -144,6 +145,8 @@ class _Header extends StatelessWidget {
                     ),
                   ),
                   if (store.addressLine != null) Text(store.addressLine!),
+                  const SizedBox(height: 2),
+                  RatingBadge(average: store.ratingAverage, count: store.ratingCount),
                 ],
               ),
             ),

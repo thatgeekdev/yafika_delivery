@@ -275,3 +275,68 @@ String vehicleLabel(String? vehicle) => switch (vehicle) {
   'carro' => 'Carro',
   _ => 'Veículo',
 };
+
+/// The customer's rating of a delivered order.
+class OrderRating {
+  const OrderRating({
+    required this.orderId,
+    required this.storeRating,
+    this.courierRating,
+    this.comment,
+  });
+
+  final int orderId;
+  final int storeRating;
+  final int? courierRating;
+  final String? comment;
+
+  factory OrderRating.fromJson(Map<String, Object?> json) => OrderRating(
+    orderId: _int(json['order_id']),
+    storeRating: _int(json['store_rating']),
+    courierRating: json['courier_rating'] == null ? null : _int(json['courier_rating']),
+    comment: json['comment'] as String?,
+  );
+}
+
+/// What the customer is asking help about. The value is what the API expects.
+enum IssueCategory {
+  missingItem('missing_item', 'Faltou um item'),
+  wrongItem('wrong_item', 'Veio um item errado'),
+  late('late', 'Demorou demasiado'),
+  quality('quality', 'Problema com a qualidade'),
+  courier('courier', 'Problema com o entregador'),
+  payment('payment', 'Problema com o pagamento'),
+  other('other', 'Outro assunto');
+
+  const IssueCategory(this.apiValue, this.label);
+
+  final String apiValue;
+  final String label;
+}
+
+/// A help request on an order and what the team answered.
+class OrderIssue {
+  const OrderIssue({
+    required this.id,
+    required this.category,
+    required this.description,
+    required this.status,
+    this.resolution,
+  });
+
+  final int id;
+  final String category;
+  final String description;
+  final String status;
+  final String? resolution;
+
+  bool get isClosed => status == 'resolved' || status == 'closed';
+
+  factory OrderIssue.fromJson(Map<String, Object?> json) => OrderIssue(
+    id: _int(json['id']),
+    category: json['category'].toString(),
+    description: json['description'].toString(),
+    status: json['status'].toString(),
+    resolution: json['resolution'] as String?,
+  );
+}

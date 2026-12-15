@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/session/session_controller.dart';
 import '../../../core/widgets/async_views.dart';
+import '../../../core/widgets/rating_badge.dart';
 import '../data/catalog_models.dart';
 import 'catalog_providers.dart';
 
@@ -171,6 +172,8 @@ class StoreCard extends StatelessWidget {
                         store.categories.join(' · '),
                         style: theme.textTheme.bodySmall,
                       ),
+                    const SizedBox(height: 2),
+                    RatingBadge(average: store.ratingAverage, count: store.ratingCount),
                     const SizedBox(height: 6),
                     Chip(
                       visualDensity: VisualDensity.compact,

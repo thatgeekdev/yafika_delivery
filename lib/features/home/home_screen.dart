@@ -6,6 +6,7 @@ import '../../core/config/app_flavor.dart';
 import '../../core/config/config_providers.dart';
 import '../../core/router/app_router.dart';
 import '../../core/session/session_controller.dart';
+import '../notifications/presentation/notification_providers.dart';
 
 /// First screen of both apps while the real flows are being built.
 class HomeScreen extends ConsumerWidget {
@@ -73,6 +74,17 @@ class HomeScreen extends ConsumerWidget {
                       child: const Text('Os meus pedidos'),
                     ),
                   ],
+                  TextButton(
+                    key: const Key('home-notifications'),
+                    onPressed: () => context.push(AppRoutes.notifications),
+                    child: Badge(
+                      isLabelVisible:
+                          (ref.watch(unreadNotificationsProvider).valueOrNull ?? 0) > 0,
+                      label: Text('${ref.watch(unreadNotificationsProvider).valueOrNull ?? 0}'),
+                      offset: const Offset(18, -6),
+                      child: const Text('Notificações'),
+                    ),
+                  ),
                   TextButton(
                     key: const Key('home-logout'),
                     onPressed: () =>

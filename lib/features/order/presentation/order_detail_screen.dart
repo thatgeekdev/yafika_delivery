@@ -10,6 +10,7 @@ import '../../../core/widgets/async_views.dart';
 import '../../courier/presentation/courier_providers.dart' show mapLauncherProvider, phoneLauncherProvider;
 import '../data/order_models.dart';
 import '../data/order_repository.dart';
+import 'order_feedback.dart';
 import 'order_providers.dart';
 
 class OrderDetailScreen extends ConsumerStatefulWidget {
@@ -91,6 +92,15 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
               _Timeline(order: o),
               const SizedBox(height: 24),
               _Summary(order: o),
+              if (o.status == 'completed') ...[
+                const SizedBox(height: 16),
+                RatingSection(orderId: o.id),
+              ],
+              // Cancelled and rejected orders can have problems too (a charge, say).
+              if (!o.canCancel) ...[
+                const SizedBox(height: 16),
+                HelpSection(orderId: o.id),
+              ],
               if (o.canCancel) ...[
                 const SizedBox(height: 24),
                 OutlinedButton(
