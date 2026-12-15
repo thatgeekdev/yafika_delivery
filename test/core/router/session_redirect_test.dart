@@ -52,4 +52,19 @@ void main() {
       expect(sessionRedirect(state, AppRoutes.diagnostics), isNull);
     }
   });
+
+  test('guest browsing lets visitors see home and stores, nothing else', () {
+    for (final path in [AppRoutes.home, '/lojas/3']) {
+      expect(
+        sessionRedirect(const SignedOut(), path, guestBrowsing: true),
+        isNull,
+      );
+    }
+    expect(
+      sessionRedirect(const SignedOut(), AppRoutes.account, guestBrowsing: true),
+      AppRoutes.login,
+    );
+    // Without guest browsing (courier app) home needs an account.
+    expect(sessionRedirect(const SignedOut(), AppRoutes.home), AppRoutes.login);
+  });
 }

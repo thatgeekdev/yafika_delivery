@@ -19,6 +19,7 @@ class HomeScreen extends ConsumerWidget {
     final session = ref.watch(sessionControllerProvider);
 
     return Scaffold(
+      appBar: Navigator.of(context).canPop() ? AppBar() : null,
       body: SafeArea(
         child: Center(
           child: Padding(
