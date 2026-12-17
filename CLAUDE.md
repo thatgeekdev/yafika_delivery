@@ -18,8 +18,10 @@ flutter pub get
 flutter analyze
 flutter test
 flutter run -t lib/main_cliente.dart --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/v1
-flutter run -t lib/main_entregador.dart --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/v1
+flutter run --flavor entregador -t lib/main_entregador.dart --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/v1
 ```
+
+Cada app é um `productFlavor` Android (`cliente`, por omissão, e `entregador`) com o seu `applicationId`. APK de teste: `docs/APK_DE_TESTE.md`.
 
 Não declarar um commit pronto se `flutter analyze` e `flutter test` não correram. Distinguir PASS, FAIL e NOT RUN.
 

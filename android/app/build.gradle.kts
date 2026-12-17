@@ -20,14 +20,27 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "mz.co.yafika.yafika_delivery"
-        // You can update the following values to match your application needs.
-        // For more information, see: https://flutter.dev/to/review-gradle-config.
+        // O applicationId e o nome de cada app estão nos productFlavors abaixo.
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+    }
+
+    // Duas apps no mesmo projecto, com identificadores diferentes para poderem
+    // estar instaladas no mesmo telemóvel. Ver docs/APK_DE_TESTE.md.
+    flavorDimensions += "app"
+    productFlavors {
+        create("cliente") {
+            dimension = "app"
+            applicationId = "mz.co.yafika.cliente"
+            resValue("string", "app_name", "Yafika")
+        }
+        create("entregador") {
+            dimension = "app"
+            applicationId = "mz.co.yafika.entregador"
+            resValue("string", "app_name", "Yafika Entregador")
+        }
     }
 
     buildTypes {

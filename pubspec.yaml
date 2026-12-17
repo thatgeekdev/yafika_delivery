@@ -26,3 +26,5 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  # Sem --flavor, o Flutter usa a app do cliente.
+  default-flavor: cliente
