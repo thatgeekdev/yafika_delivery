@@ -10,10 +10,9 @@ import '../data/health_repository.dart';
 import '../data/health_status.dart';
 
 /// One check per screen visit; "Tentar novamente" runs it again.
-/// Automatic retries are off: the person decides when to retry.
+/// Riverpod 2 does not retry on its own: the person decides when to retry.
 final healthStatusProvider = FutureProvider.autoDispose<HealthStatus>(
   (ref) => ref.watch(healthRepositoryProvider).fetch(),
-  retry: (retryCount, error) => null,
 );
 
 /// Hidden support screen (long-press the logo on the home screen).
