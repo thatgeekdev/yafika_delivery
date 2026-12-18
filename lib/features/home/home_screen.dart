@@ -6,6 +6,8 @@ import '../../core/config/app_flavor.dart';
 import '../../core/config/config_providers.dart';
 import '../../core/router/app_router.dart';
 import '../../core/session/session_controller.dart';
+import '../../core/widgets/brand_widgets.dart';
+import '../notifications/presentation/notification_providers.dart';
 
 /// First screen of both apps while the real flows are being built.
 class HomeScreen extends ConsumerWidget {
@@ -32,17 +34,14 @@ class HomeScreen extends ConsumerWidget {
                 GestureDetector(
                   key: const Key('home-logo'),
                   onLongPress: () => context.push(AppRoutes.diagnostics),
-                  child: Icon(
-                    Icons.delivery_dining_rounded,
-                    size: 88,
-                    color: theme.colorScheme.primary,
-                  ),
+                  child: const BrandMark(size: 96),
                 ),
                 const SizedBox(height: 16),
                 Text(
                   'Yafika',
                   style: theme.textTheme.displaySmall?.copyWith(
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -1,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -73,6 +72,17 @@ class HomeScreen extends ConsumerWidget {
                       child: const Text('Os meus pedidos'),
                     ),
                   ],
+                  TextButton(
+                    key: const Key('home-notifications'),
+                    onPressed: () => context.push(AppRoutes.notifications),
+                    child: Badge(
+                      isLabelVisible:
+                          (ref.watch(unreadNotificationsProvider).valueOrNull ?? 0) > 0,
+                      label: Text('${ref.watch(unreadNotificationsProvider).valueOrNull ?? 0}'),
+                      offset: const Offset(18, -6),
+                      child: const Text('Notificações'),
+                    ),
+                  ),
                   TextButton(
                     key: const Key('home-logout'),
                     onPressed: () =>

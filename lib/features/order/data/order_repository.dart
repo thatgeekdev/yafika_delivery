@@ -87,6 +87,54 @@ class OrderRepository {
     }
   }
 
+  /// The rating the customer gave, or null if none yet.
+  Future<OrderRating?> rating(int orderId) async {
+    final response = await _api.get('/orders/$orderId/rating');
+    final data = response.data;
+    if (data is! Map) return null;
+    return OrderRating.fromJson(data.map((k, v) => MapEntry(k.toString(), v)));
+  }
+
+  Future<OrderRating> rate(
+    int orderId, {
+    required int storeRating,
+    int? courierRating,
+    String? comment,
+  }) async {
+    final response = await _api.post(
+      '/orders/$orderId/rating',
+      data: {
+        'store_rating': storeRating,
+        if (courierRating != null) 'courier_rating': courierRating,
+        if (comment != null && comment.trim().isNotEmpty) 'comment': comment.trim(),
+      },
+    );
+    return OrderRating.fromJson(response.dataAsMap);
+  }
+
+  Future<List<OrderIssue>> issues(int orderId) async {
+    final response = await _api.get('/orders/$orderId/issues');
+    final data = response.data;
+
+    return [
+      if (data is List)
+        for (final i in data)
+          if (i is Map) OrderIssue.fromJson(i.map((k, v) => MapEntry(k.toString(), v))),
+    ];
+  }
+
+  Future<OrderIssue> openIssue(
+    int orderId, {
+    required IssueCategory category,
+    required String description,
+  }) async {
+    final response = await _api.post(
+      '/orders/$orderId/issues',
+      data: {'category': category.apiValue, 'description': description.trim()},
+    );
+    return OrderIssue.fromJson(response.dataAsMap);
+  }
+
   Future<Order> cancel(int id, String reason) async {
     final response = await _api.post('/orders/$id/cancel', data: {'reason': reason});
     return Order.fromJson(response.dataAsMap);

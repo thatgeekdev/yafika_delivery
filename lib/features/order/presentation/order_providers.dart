@@ -19,3 +19,12 @@ final orderProvider = FutureProvider.autoDispose.family<Order, int>(
 final orderDeliveryProvider = FutureProvider.autoDispose.family<OrderDelivery?, int>(
   (ref, id) => ref.watch(orderRepositoryProvider).delivery(id),
 );
+
+/// The rating of a delivered order, or null if the customer has not rated it.
+final orderRatingProvider = FutureProvider.autoDispose.family<OrderRating?, int>(
+  (ref, id) => ref.watch(orderRepositoryProvider).rating(id),
+);
+
+final orderIssuesProvider = FutureProvider.autoDispose.family<List<OrderIssue>, int>(
+  (ref, id) => ref.watch(orderRepositoryProvider).issues(id),
+);

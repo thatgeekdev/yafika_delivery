@@ -21,7 +21,15 @@ flutter pub get
 flutter run -t lib/main_cliente.dart --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/v1
 ```
 
-`10.0.2.2` é o computador visto pelo emulador Android. Num telemóvel real, usar o IP do computador na rede. Para a app do entregador, trocar por `lib/main_entregador.dart`.
+`10.0.2.2` é o computador visto pelo emulador Android. Num telemóvel real, usar o IP do computador na rede.
+
+Para a app do entregador:
+
+```bash
+flutter run --flavor entregador -t lib/main_entregador.dart --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/v1
+```
+
+Para gerar os APK de teste contra uma API hospedada, ver [`docs/APK_DE_TESTE.md`](docs/APK_DE_TESTE.md).
 
 ## Qualidade
 

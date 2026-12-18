@@ -20,6 +20,8 @@ class Store {
     this.phone,
     this.logoUrl,
     this.categories = const [],
+    this.ratingAverage,
+    this.ratingCount = 0,
   });
 
   final int id;
@@ -32,6 +34,10 @@ class Store {
   final bool isPaused;
   final bool acceptingOrders;
   final List<String> categories;
+
+  /// One decimal, null while nobody has rated the store.
+  final double? ratingAverage;
+  final int ratingCount;
 
   factory Store.fromJson(Map<String, Object?> json) {
     final categories = json['categories'];
@@ -46,6 +52,8 @@ class Store {
       isOpen: json['is_open'] == true,
       isPaused: json['is_paused'] == true,
       acceptingOrders: json['accepting_orders'] == true,
+      ratingAverage: (json['rating_average'] as num?)?.toDouble(),
+      ratingCount: (json['rating_count'] as num?)?.toInt() ?? 0,
       categories: categories is List
           ? [
               for (final c in categories)
