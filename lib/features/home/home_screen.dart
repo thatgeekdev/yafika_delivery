@@ -6,6 +6,7 @@ import '../../core/config/app_flavor.dart';
 import '../../core/config/config_providers.dart';
 import '../../core/router/app_router.dart';
 import '../../core/session/session_controller.dart';
+import '../../core/widgets/brand_widgets.dart';
 import '../notifications/presentation/notification_providers.dart';
 
 /// First screen of both apps while the real flows are being built.
@@ -33,17 +34,14 @@ class HomeScreen extends ConsumerWidget {
                 GestureDetector(
                   key: const Key('home-logo'),
                   onLongPress: () => context.push(AppRoutes.diagnostics),
-                  child: Icon(
-                    Icons.delivery_dining_rounded,
-                    size: 88,
-                    color: theme.colorScheme.primary,
-                  ),
+                  child: const BrandMark(size: 96),
                 ),
                 const SizedBox(height: 16),
                 Text(
                   'Yafika',
                   style: theme.textTheme.displaySmall?.copyWith(
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -1,
                   ),
                 ),
                 const SizedBox(height: 4),

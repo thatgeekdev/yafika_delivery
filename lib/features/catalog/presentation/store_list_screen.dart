@@ -6,7 +6,9 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/router/app_router.dart';
 import '../../../core/session/session_controller.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/async_views.dart';
+import '../../../core/widgets/brand_widgets.dart';
 import '../../../core/widgets/rating_badge.dart';
 import '../data/catalog_models.dart';
 import 'catalog_providers.dart';
@@ -46,45 +48,95 @@ class _StoreListScreenState extends ConsumerState<StoreListScreen> {
     final signedIn = ref.watch(sessionControllerProvider) is SignedIn;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Yafika'),
-        actions: [
-          if (signedIn)
-            IconButton(
-              key: const Key('open-account'),
-              tooltip: 'A minha conta',
-              icon: const Icon(Icons.person_outline),
-              onPressed: () => context.push(AppRoutes.account),
-            )
-          else
-            TextButton(
-              key: const Key('open-login'),
-              onPressed: () => context.push(AppRoutes.login),
-              child: const Text('Entrar'),
-            ),
-        ],
-      ),
       body: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-            child: TextField(
-              key: const Key('store-search'),
-              controller: _search,
-              onChanged: _onSearchChanged,
-              textInputAction: TextInputAction.search,
-              decoration: const InputDecoration(
-                hintText: 'Procurar lojas',
-                prefixIcon: Icon(Icons.search),
-              ),
+          BrandHeader(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const BrandMark(size: 40, onDark: true),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Beira',
+                            style: Theme.of(context).textTheme.titleMedium
+                                ?.copyWith(color: Colors.white),
+                          ),
+                          Text(
+                            'Fast. Reliable. Delivered.',
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(color: Colors.white70),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (signedIn)
+                      IconButton.filledTonal(
+                        key: const Key('open-account'),
+                        tooltip: 'A minha conta',
+                        style: IconButton.styleFrom(
+                          backgroundColor: Colors.white.withValues(alpha: 0.18),
+                          foregroundColor: Colors.white,
+                        ),
+                        icon: const Icon(Icons.person_outline),
+                        onPressed: () => context.push(AppRoutes.account),
+                      )
+                    else
+                      TextButton(
+                        key: const Key('open-login'),
+                        style: TextButton.styleFrom(
+                          foregroundColor: Colors.white,
+                          backgroundColor: Colors.white.withValues(alpha: 0.18),
+                          padding: const EdgeInsets.symmetric(horizontal: 18),
+                        ),
+                        onPressed: () => context.push(AppRoutes.login),
+                        child: const Text('Entrar'),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 22),
+                Text(
+                  'O que vai pedir\nhoje?',
+                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                    color: Colors.white,
+                    height: 1.1,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                TextField(
+                  key: const Key('store-search'),
+                  controller: _search,
+                  onChanged: _onSearchChanged,
+                  textInputAction: TextInputAction.search,
+                  decoration: const InputDecoration(
+                    hintText: 'Procurar lojas',
+                    prefixIcon: Icon(Icons.search),
+                    fillColor: Colors.white,
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.all(Radius.circular(16)),
+                      borderSide: BorderSide.none,
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.all(Radius.circular(16)),
+                      borderSide: BorderSide(color: AppColors.gold, width: 2),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
           Align(
             alignment: Alignment.centerLeft,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
               child: FilterChip(
                 key: const Key('filter-open'),
+                avatar: const Icon(Icons.schedule_rounded, size: 18),
                 label: const Text('Abertas agora'),
                 selected: filter.openNow,
                 onSelected: (value) => ref
@@ -115,9 +167,9 @@ class _StoreListScreenState extends ConsumerState<StoreListScreen> {
                 return RefreshIndicator(
                   onRefresh: () => ref.refresh(storesProvider.future),
                   child: ListView.separated(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
                     itemCount: page.stores.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 12),
+                    separatorBuilder: (_, _) => const SizedBox(height: 14),
                     itemBuilder: (context, index) =>
                         StoreCard(store: page.stores[index]),
                   ),
@@ -146,50 +198,62 @@ class StoreCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        key: Key('store-${store.id}'),
-        onTap: () => context.push('/lojas/${store.id}'),
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Row(
-            children: [
-              StoreLogo(url: store.logoUrl),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      store.name,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: AppColors.softShadow,
+      ),
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          key: Key('store-${store.id}'),
+          onTap: () => context.push('/lojas/${store.id}'),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Row(
+              children: [
+                StoreLogo(url: store.logoUrl, size: 76),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(store.name, style: theme.textTheme.titleMedium),
+                      if (store.categories.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 2),
+                          child: Text(
+                            store.categories.join(' · '),
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          StatusPill(
+                            label: statusLabel,
+                            color: store.acceptingOrders
+                                ? AppColors.success
+                                : theme.colorScheme.outline,
+                          ),
+                          const SizedBox(width: 10),
+                          RatingBadge(
+                            average: store.ratingAverage,
+                            count: store.ratingCount,
+                          ),
+                        ],
                       ),
-                    ),
-                    if (store.categories.isNotEmpty)
-                      Text(
-                        store.categories.join(' · '),
-                        style: theme.textTheme.bodySmall,
-                      ),
-                    const SizedBox(height: 2),
-                    RatingBadge(average: store.ratingAverage, count: store.ratingCount),
-                    const SizedBox(height: 6),
-                    Chip(
-                      visualDensity: VisualDensity.compact,
-                      label: Text(statusLabel),
-                      avatar: Icon(
-                        Icons.circle,
-                        size: 10,
-                        color: store.acceptingOrders
-                            ? Colors.green
-                            : theme.colorScheme.outline,
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-            ],
+                Icon(
+                  Icons.chevron_right_rounded,
+                  color: theme.colorScheme.outline,
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -208,12 +272,22 @@ class StoreLogo extends StatelessWidget {
     final placeholder = Container(
       width: size,
       height: size,
-      color: Theme.of(context).colorScheme.surfaceContainerHighest,
-      child: const Icon(Icons.storefront_outlined),
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [AppColors.wineSoft, Color(0xFFEBD3D8)],
+        ),
+      ),
+      child: Icon(
+        Icons.storefront_rounded,
+        color: AppColors.wine,
+        size: size * 0.42,
+      ),
     );
 
     return ClipRRect(
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(size * 0.24),
       child: url == null
           ? placeholder
           : Image.network(

@@ -26,10 +26,10 @@ class ErrorView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              isOffline ? Icons.wifi_off_rounded : Icons.error_outline_rounded,
-              size: 48,
-              color: Theme.of(context).colorScheme.outline,
+            _IconBadge(
+              icon: isOffline
+                  ? Icons.wifi_off_rounded
+                  : Icons.error_outline_rounded,
             ),
             const SizedBox(height: 12),
             Text(
@@ -64,16 +64,34 @@ class EmptyView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              icon ?? Icons.search_off_rounded,
-              size: 48,
-              color: Theme.of(context).colorScheme.outline,
-            ),
+            _IconBadge(icon: icon ?? Icons.search_off_rounded),
             const SizedBox(height: 12),
             Text(message, textAlign: TextAlign.center),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Ícone grande dentro de um círculo suave, para estados vazios e de erro.
+class _IconBadge extends StatelessWidget {
+  const _IconBadge({required this.icon});
+
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
+    return Container(
+      width: 88,
+      height: 88,
+      decoration: BoxDecoration(
+        color: scheme.primaryContainer,
+        shape: BoxShape.circle,
+      ),
+      child: Icon(icon, size: 40, color: scheme.primary),
     );
   }
 }
