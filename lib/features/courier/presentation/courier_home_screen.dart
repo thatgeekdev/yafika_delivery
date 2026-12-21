@@ -9,6 +9,7 @@ import '../../../core/location/location_service.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/session/session_controller.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/async_views.dart';
 import '../data/courier_models.dart';
 import '../data/courier_repository.dart';
@@ -143,16 +144,35 @@ class _CourierHomeScreenState extends ConsumerState<CourierHomeScreen> {
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              Card(
+              _OnlineCard(
+                online: s.online,
                 child: SwitchListTile(
                   key: const Key('courier-online'),
-                  title: Text(s.online ? 'Está online' : 'Está offline'),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 8,
+                  ),
+                  title: Text(
+                    s.online ? 'Está online' : 'Está offline',
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      color: s.online ? Colors.white : null,
+                    ),
+                  ),
                   subtitle: Text(
                     s.online
                         ? 'Pode receber entregas.'
                         : 'Fique online para receber entregas.',
+                    style: TextStyle(color: s.online ? Colors.white70 : null),
                   ),
                   value: s.online,
+                  thumbColor: WidgetStatePropertyAll(
+                    s.online ? Colors.white : null,
+                  ),
+                  trackColor: WidgetStateProperty.resolveWith(
+                    (states) => states.contains(WidgetState.selected)
+                        ? AppColors.gold
+                        : null,
+                  ),
                   onChanged: _busy ? null : _toggle,
                 ),
               ),
@@ -195,6 +215,33 @@ class _CourierHomeScreenState extends ConsumerState<CourierHomeScreen> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Cartão grande do estado: degradé da marca quando está online, neutro quando não.
+class _OnlineCard extends StatelessWidget {
+  const _OnlineCard({required this.online, required this.child});
+
+  final bool online;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 250),
+      decoration: BoxDecoration(
+        gradient: online ? AppColors.brandGradient : null,
+        color: online
+            ? null
+            : Theme.of(context).colorScheme.surfaceContainerLowest,
+        borderRadius: BorderRadius.circular(24),
+        border: online
+            ? null
+            : Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+        boxShadow: online ? AppColors.softShadow : null,
+      ),
+      child: Material(type: MaterialType.transparency, child: child),
     );
   }
 }
@@ -332,7 +379,9 @@ class _OfferCardState extends State<OfferCard> {
             const SizedBox(height: 8),
             Text(
               'Ganha ${formatMoney(offer.courierAmountMinor, currency: offer.currency)}',
-              style: Theme.of(context).textTheme.titleMedium,
+              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                color: Theme.of(context).colorScheme.primary,
+              ),
             ),
             if (offer.isCash)
               Text(

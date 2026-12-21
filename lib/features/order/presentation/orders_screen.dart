@@ -62,7 +62,7 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
                 child: ListView.separated(
                   padding: const EdgeInsets.all(16),
                   itemCount: list.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 8),
+                  separatorBuilder: (_, _) => const SizedBox(height: 10),
                   itemBuilder: (context, i) => _OrderCard(order: list[i]),
                 ),
               ),
@@ -83,6 +83,21 @@ class _OrderCard extends StatelessWidget {
     return Card(
       child: ListTile(
         key: Key('order-${order.id}'),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        leading: Container(
+          width: 46,
+          height: 46,
+          decoration: BoxDecoration(
+            color: theme.colorScheme.primaryContainer,
+            shape: BoxShape.circle,
+          ),
+          child: Icon(
+            order.isActive
+                ? Icons.delivery_dining_rounded
+                : Icons.receipt_long_rounded,
+            color: theme.colorScheme.primary,
+          ),
+        ),
         onTap: () => context.push('${AppRoutes.orders}/${order.id}'),
         title: Text(order.storeName ?? order.number),
         subtitle: Text(
