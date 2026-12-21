@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/format/money.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/async_views.dart';
 import '../../../core/widgets/rating_badge.dart';
 import '../../cart/presentation/cart_controller.dart';
@@ -24,7 +25,10 @@ class StoreScreen extends ConsumerWidget {
     final menu = ref.watch(menuProvider(storeId));
 
     return Scaffold(
-      appBar: AppBar(title: Text(store.valueOrNull?.name ?? 'Loja')),
+      appBar: AppBar(
+        title: Text(store.valueOrNull?.name ?? 'Loja'),
+        backgroundColor: Colors.transparent,
+      ),
       bottomNavigationBar: CartBar(storeId: storeId),
       body: store.when(
         loading: () => const Center(child: CircularProgressIndicator()),
@@ -130,45 +134,93 @@ class _Header extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            StoreLogo(url: store.logoUrl, size: 72),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+        Container(
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            gradient: AppColors.brandGradient,
+            borderRadius: BorderRadius.circular(28),
+            boxShadow: AppColors.softShadow,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
                 children: [
-                  Text(
-                    store.name,
-                    style: theme.textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
+                  StoreLogo(url: store.logoUrl, size: 72),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          store.name,
+                          style: theme.textTheme.headlineSmall?.copyWith(
+                            color: Colors.white,
+                          ),
+                        ),
+                        if (store.addressLine != null)
+                          Text(
+                            store.addressLine!,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: Colors.white70,
+                            ),
+                          ),
+                        const SizedBox(height: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: RatingBadge(
+                            average: store.ratingAverage,
+                            count: store.ratingCount,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  if (store.addressLine != null) Text(store.addressLine!),
-                  const SizedBox(height: 2),
-                  RatingBadge(average: store.ratingAverage, count: store.ratingCount),
                 ],
               ),
-            ),
-          ],
+              if (store.description != null) ...[
+                const SizedBox(height: 14),
+                Text(
+                  store.description!,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: Colors.white,
+                  ),
+                ),
+              ],
+            ],
+          ),
         ),
-        if (store.description != null) ...[
-          const SizedBox(height: 8),
-          Text(store.description!),
-        ],
         if (!store.acceptingOrders) ...[
           const SizedBox(height: 12),
           Container(
             key: const Key('store-closed-banner'),
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
               color: theme.colorScheme.secondaryContainer,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(16),
             ),
-            child: Text(
-              store.isPaused
-                  ? 'Esta loja pausou os pedidos por agora. Pode ver o menu.'
-                  : 'Esta loja está fechada de momento. Pode ver o menu.',
+            child: Row(
+              children: [
+                Icon(
+                  Icons.info_outline_rounded,
+                  color: theme.colorScheme.onSecondaryContainer,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    store.isPaused
+                        ? 'Esta loja pausou os pedidos por agora. Pode ver o menu.'
+                        : 'Esta loja está fechada de momento. Pode ver o menu.',
+                  ),
+                ),
+              ],
             ),
           ),
         ],
@@ -190,24 +242,68 @@ class ProductTile extends StatelessWidget {
 
     return Opacity(
       opacity: available ? 1 : 0.5,
-      child: ListTile(
-        key: Key('product-${product.id}'),
-        contentPadding: EdgeInsets.zero,
-        enabled: available,
-        onTap: available ? onTap : null,
-        title: Text(product.name),
-        subtitle: product.description == null
-            ? null
-            : Text(
-                product.description!,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: Card(
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            key: Key('product-${product.id}'),
+            onTap: available ? onTap : null,
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(product.name, style: theme.textTheme.titleMedium),
+                        if (product.description != null)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 2),
+                            child: Text(
+                              product.description!,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ),
+                        const SizedBox(height: 8),
+                        Text(
+                          available
+                              ? formatMoney(
+                                  product.priceMinor,
+                                  currency: product.currency,
+                                )
+                              : 'Esgotado',
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            color: available
+                                ? theme.colorScheme.primary
+                                : theme.colorScheme.outline,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (available)
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.primaryContainer,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.add_rounded,
+                        color: theme.colorScheme.primary,
+                      ),
+                    ),
+                ],
               ),
-        trailing: Text(
-          available
-              ? formatMoney(product.priceMinor, currency: product.currency)
-              : 'Esgotado',
-          style: theme.textTheme.titleSmall,
+            ),
+          ),
         ),
       ),
     );

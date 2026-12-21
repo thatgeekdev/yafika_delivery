@@ -1,8 +1,18 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("kotlin-android")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+// Chave de assinatura para a Google Play. O ficheiro android/key.properties e o
+// .jks NUNCA vão para o git (ver .gitignore). Passos em docs/PUBLICAR_NA_PLAY_STORE.md.
+val keystoreFile = rootProject.file("key.properties")
+val keystoreProperties = Properties()
+if (keystoreFile.exists()) {
+    keystoreFile.inputStream().use { keystoreProperties.load(it) }
 }
 
 android {
@@ -43,11 +53,27 @@ android {
         }
     }
 
+    signingConfigs {
+        if (keystoreFile.exists()) {
+            create("release") {
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+                storeFile = file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (keystoreFile.exists()) {
+                signingConfigs.getByName("release")
+            } else {
+                // Sem android/key.properties: assina com a chave de debug, só para
+                // `flutter run --release`. A Google Play recusa este resultado.
+                logger.warn("android/key.properties não existe: release assinado com a chave de DEBUG.")
+                signingConfigs.getByName("debug")
+            }
         }
     }
 }

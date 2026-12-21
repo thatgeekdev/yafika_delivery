@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/format/money.dart';
 import '../../../core/router/app_router.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/async_views.dart';
 import '../domain/cart.dart';
 import 'cart_controller.dart';
@@ -31,7 +32,7 @@ class CartScreen extends ConsumerWidget {
                   child: ListView.separated(
                     padding: const EdgeInsets.all(16),
                     itemCount: cart.lines.length,
-                    separatorBuilder: (_, _) => const Divider(),
+                    separatorBuilder: (_, _) => const SizedBox(height: 10),
                     itemBuilder: (context, index) =>
                         _LineTile(line: cart.lines[index]),
                   ),
@@ -53,10 +54,13 @@ class _LineTile extends ConsumerWidget {
     final controller = ref.read(cartProvider.notifier);
     final theme = Theme.of(context);
 
-    return Column(
-      key: Key('line-${line.key}'),
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 14, 8, 6),
+        child: Column(
+          key: Key('line-${line.key}'),
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
         Row(
           children: [
             Expanded(
@@ -94,7 +98,9 @@ class _LineTile extends ConsumerWidget {
             ),
           ],
         ),
-      ],
+          ],
+        ),
+      ),
     );
   }
 }
@@ -108,10 +114,22 @@ class _Footer extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return SafeArea(
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerLowest,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.wine.withValues(alpha: 0.10),
+            blurRadius: 24,
+            offset: const Offset(0, -6),
+          ),
+        ],
+      ),
+      child: SafeArea(
       top: false,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(20),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -141,6 +159,7 @@ class _Footer extends StatelessWidget {
           ],
         ),
       ),
+      ),
     );
   }
 }
@@ -161,6 +180,13 @@ class CartBar extends ConsumerWidget {
         padding: const EdgeInsets.all(16),
         child: FilledButton(
           key: const Key('open-cart'),
+          style: FilledButton.styleFrom(
+            minimumSize: const Size.fromHeight(60),
+            padding: const EdgeInsets.symmetric(horizontal: 22),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(22),
+            ),
+          ),
           onPressed: () => context.push(AppRoutes.cart),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
