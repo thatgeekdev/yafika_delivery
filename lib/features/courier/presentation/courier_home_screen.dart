@@ -99,7 +99,7 @@ class _CourierHomeScreenState extends ConsumerState<CourierHomeScreen> {
         await repo.declineOffer(offer.id);
       }
       _reload();
-      if (accept && mounted) context.push(AppRoutes.activeDelivery);
+      if (accept && mounted) unawaited(context.push(AppRoutes.activeDelivery));
     } on ApiException catch (e) {
       if (mounted) setState(() => _message = e.message);
       _reload();
