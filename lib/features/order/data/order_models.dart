@@ -113,6 +113,134 @@ class PaymentInfo {
   );
 }
 
+/// One of the two payments of a "pay the store, pay the courier" order.
+class PaymentPart {
+  const PaymentPart({
+    required this.kind,
+    required this.label,
+    required this.payee,
+    required this.method,
+    required this.amountMinor,
+    required this.status,
+    this.reference,
+    this.rejectionNote,
+    this.receiptNumber,
+  });
+
+  /// `products` (to the store, by M-Pesa) or `delivery` (to the courier, in cash).
+  final String kind;
+  final String label;
+  final String payee;
+  final String method;
+  final int amountMinor;
+
+  /// `pending`, `submitted` (customer sent the reference), `confirmed` or `rejected`.
+  final String status;
+  final String? reference;
+  final String? rejectionNote;
+  final String? receiptNumber;
+
+  bool get isProducts => kind == 'products';
+  bool get isConfirmed => status == 'confirmed';
+  bool get isSubmitted => status == 'submitted';
+  bool get isRejected => status == 'rejected';
+
+  /// The customer still has to send (or correct) the M-Pesa reference.
+  bool get needsReference => isProducts && (status == 'pending' || status == 'rejected');
+
+  factory PaymentPart.fromJson(Map<String, Object?> json) => PaymentPart(
+    kind: json['kind'].toString(),
+    label: json['label']?.toString() ?? '',
+    payee: json['payee']?.toString() ?? '',
+    method: json['method']?.toString() ?? '',
+    amountMinor: _int(json['amount_minor']),
+    status: json['status'].toString(),
+    reference: json['reference'] as String?,
+    rejectionNote: json['rejection_note'] as String?,
+    receiptNumber: json['receipt_number'] as String?,
+  );
+}
+
+/// Where and how much the customer pays, split by who receives it.
+class PaymentSplit {
+  const PaymentSplit({
+    required this.storeName,
+    required this.parts,
+    this.mpesaNumber,
+    this.mpesaHolder,
+  });
+
+  final String storeName;
+
+  /// The store's M-Pesa number and the name on the account.
+  final String? mpesaNumber;
+  final String? mpesaHolder;
+  final List<PaymentPart> parts;
+
+  PaymentPart? get products => parts.where((p) => p.isProducts).firstOrNull;
+  PaymentPart? get delivery => parts.where((p) => !p.isProducts).firstOrNull;
+
+  factory PaymentSplit.fromJson(Map<String, Object?> json) {
+    final payTo = json['pay_to'] is Map
+        ? (json['pay_to'] as Map).map((k, v) => MapEntry(k.toString(), v))
+        : const <String, Object?>{};
+    final parts = json['parts'];
+
+    return PaymentSplit(
+      storeName: payTo['store_name']?.toString() ?? '',
+      mpesaNumber: payTo['mpesa_number'] as String?,
+      mpesaHolder: payTo['mpesa_holder'] as String?,
+      parts: [
+        if (parts is List)
+          for (final p in parts)
+            if (p is Map) PaymentPart.fromJson(p.map((k, v) => MapEntry(k.toString(), v))),
+      ],
+    );
+  }
+}
+
+/// A numbered proof of payment, issued once a payment is confirmed.
+class OrderReceipt {
+  const OrderReceipt({
+    required this.number,
+    required this.kind,
+    required this.label,
+    required this.payerName,
+    required this.payeeName,
+    required this.amountMinor,
+    required this.currency,
+    required this.issuedAt,
+    required this.printUrl,
+    this.reference,
+  });
+
+  final String number;
+  final String kind;
+  final String label;
+  final String payerName;
+  final String payeeName;
+  final int amountMinor;
+  final String currency;
+  final DateTime issuedAt;
+  final String? reference;
+
+  /// A temporary, signed link to the printable page (open it, then print or save as PDF).
+  final String printUrl;
+
+  factory OrderReceipt.fromJson(Map<String, Object?> json) => OrderReceipt(
+    number: json['number'].toString(),
+    kind: json['kind'].toString(),
+    label: json['label']?.toString() ?? '',
+    payerName: json['payer_name']?.toString() ?? '',
+    payeeName: json['payee_name']?.toString() ?? '',
+    amountMinor: _int(json['amount_minor']),
+    currency: json['currency']?.toString() ?? 'MZN',
+    issuedAt: _date(json['issued_at']),
+    reference: json['reference'] as String?,
+    printUrl: json['print_url'].toString(),
+  );
+}
+
 class Order {
   const Order({
     required this.id,
@@ -133,6 +261,7 @@ class Order {
     this.referencePoint,
     this.estimatedPrepMinutes,
     this.payment,
+    this.paymentSplit,
   });
 
   final int id;
@@ -154,17 +283,29 @@ class Order {
   final int? estimatedPrepMinutes;
   final PaymentInfo? payment;
 
+  /// Present only when the customer pays the store and the courier separately.
+  final PaymentSplit? paymentSplit;
+
+  /// Products paid to the store by M-Pesa, delivery paid to the courier in cash.
+  bool get isDirectPayment => paymentMethod == 'direct';
+
   /// Still moving: the screen keeps refreshing it.
   bool get isActive => !const {'completed', 'cancelled', 'rejected'}.contains(status);
 
   /// The customer may cancel only until the store accepts.
-  bool get canCancel => const {'awaiting_payment', 'pending_partner'}.contains(status);
+  ///
+  /// Once the store confirmed it received the money, cancelling is arranged
+  /// with the store (the server refuses it too).
+  bool get canCancel =>
+      const {'awaiting_payment', 'pending_partner'}.contains(status) &&
+      !(paymentSplit?.products?.isConfirmed ?? false);
 
   factory Order.fromJson(Map<String, Object?> json) {
     final store = json['store'];
     final destination = json['destination'];
     final timeline = json['timeline'];
     final payment = json['payment'];
+    final split = json['payment_split'];
 
     return Order(
       id: _int(json['id']),
@@ -192,6 +333,9 @@ class Order {
           : _int(json['estimated_prep_minutes']),
       payment: payment is Map
           ? PaymentInfo.fromJson(payment.map((k, v) => MapEntry(k.toString(), v)))
+          : null,
+      paymentSplit: split is Map
+          ? PaymentSplit.fromJson(split.map((k, v) => MapEntry(k.toString(), v)))
           : null,
     );
   }

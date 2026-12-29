@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../core/widgets/brand_widgets.dart';
+
 /// Form checks shared by the auth screens. They only catch obvious typos; the
 /// server stays the authority (it also normalises the phone number).
 abstract final class AuthValidators {
@@ -60,7 +62,7 @@ class AuthScaffold extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: showBack ? AppBar() : null,
+      appBar: showBack ? AppBar(backgroundColor: Colors.transparent) : null,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -70,12 +72,12 @@ class AuthScaffold extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(
-                    title,
-                    style: theme.textTheme.headlineMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
+                  const Align(
+                    alignment: Alignment.centerLeft,
+                    child: BrandMark(size: 60),
                   ),
+                  const SizedBox(height: 24),
+                  Text(title, style: theme.textTheme.headlineMedium),
                   if (subtitle != null) ...[
                     const SizedBox(height: 8),
                     Text(
@@ -113,7 +115,8 @@ class ErrorBanner extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: scheme.errorContainer,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: scheme.error.withValues(alpha: 0.25)),
       ),
       child: Row(
         children: [

@@ -14,12 +14,15 @@ import 'package:yafika_delivery/features/catalog/data/catalog_repository.dart';
 import '../../support/address_fakes.dart';
 import '../../support/catalog_fakes.dart';
 import '../../support/session_fakes.dart';
+import '../../support/screen.dart';
 
 Future<void> pumpApp(
   WidgetTester tester, {
   required FakeAddressRepository addresses,
   FakeLocationService? location,
 }) async {
+  useTallScreen(tester);
+
   await tester.pumpWidget(
     ProviderScope(
       overrides: [

@@ -20,12 +20,15 @@ import '../../support/fake_http_adapter.dart';
 import '../../support/notification_fakes.dart';
 import '../../support/order_fakes.dart';
 import '../../support/session_fakes.dart';
+import '../../support/screen.dart';
 
 Future<void> pumpAccount(
   WidgetTester tester, {
   required FakeNotificationRepository notifications,
   FakeOrderRepository? orders,
 }) async {
+  useTallScreen(tester);
+
   await tester.pumpWidget(
     ProviderScope(
       overrides: [

@@ -11,6 +11,7 @@ import 'package:yafika_delivery/features/catalog/data/catalog_repository.dart';
 
 import '../../support/catalog_fakes.dart';
 import '../../support/session_fakes.dart';
+import '../../support/screen.dart';
 
 Future<FakeCatalogRepository> pumpApp(
   WidgetTester tester, {
@@ -18,6 +19,8 @@ Future<FakeCatalogRepository> pumpApp(
   SessionState session = const SignedOut(),
 }) async {
   final repo = repository ?? FakeCatalogRepository();
+  useTallScreen(tester);
+
   await tester.pumpWidget(
     ProviderScope(
       overrides: [

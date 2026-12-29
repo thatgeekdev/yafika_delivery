@@ -20,6 +20,7 @@ import '../../support/courier_fakes.dart';
 import '../../support/fake_http_adapter.dart';
 import '../../support/order_fakes.dart';
 import '../../support/session_fakes.dart';
+import '../../support/screen.dart';
 
 const activeJson = {
   'id': 31,
@@ -43,6 +44,8 @@ Future<({FakeMapLauncher map, FakePhoneLauncher phone})> pumpDetail(
 ) async {
   final map = FakeMapLauncher();
   final phone = FakePhoneLauncher();
+
+  useTallScreen(tester);
 
   await tester.pumpWidget(
     ProviderScope(
