@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yafika_delivery/core/config/app_flavor.dart';
 import 'package:yafika_delivery/core/config/config_providers.dart';
-import 'package:yafika_delivery/core/network/api_client.dart';
 import 'package:yafika_delivery/core/network/api_exception.dart';
 import 'package:yafika_delivery/core/network/dio_factory.dart';
 import 'package:yafika_delivery/core/network/network_providers.dart';
