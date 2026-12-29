@@ -10,6 +10,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/async_views.dart';
 import '../../../core/widgets/brand_widgets.dart';
 import '../../../core/widgets/rating_badge.dart';
+import '../../../core/widgets/theme_mode_widgets.dart';
 import '../data/catalog_models.dart';
 import 'catalog_providers.dart';
 
@@ -113,6 +114,7 @@ class _StoreListScreenState extends ConsumerState<StoreListScreen> {
                   ],
                 ),
               ),
+              const ThemeModeButton(color: Colors.white),
               if (signedIn)
                 IconButton.filledTonal(
                   key: const Key('open-account'),
@@ -151,9 +153,11 @@ class _StoreListScreenState extends ConsumerState<StoreListScreen> {
             controller: _search,
             onChanged: _onSearchChanged,
             textInputAction: TextInputAction.search,
+            style: const TextStyle(color: AppColors.text),
             decoration: const InputDecoration(
               hintText: 'Procurar lojas',
-              prefixIcon: Icon(Icons.search),
+              hintStyle: TextStyle(color: AppColors.textMuted),
+              prefixIcon: Icon(Icons.search, color: AppColors.textMuted),
               fillColor: Colors.white,
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.all(Radius.circular(16)),
@@ -414,15 +418,21 @@ class _CategoryButton extends StatelessWidget {
                 width: 54,
                 height: 54,
                 decoration: BoxDecoration(
-                  color: selected ? AppColors.wine : Colors.white,
+                  color: selected
+                      ? AppColors.wine
+                      : Theme.of(context).colorScheme.surfaceContainerLowest,
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
-                    color: selected ? AppColors.wine : AppColors.border,
+                    color: selected
+                        ? AppColors.wine
+                        : Theme.of(context).colorScheme.outlineVariant,
                   ),
                 ),
                 child: Icon(
                   icon,
-                  color: selected ? Colors.white : AppColors.wine,
+                  color: selected
+                      ? Colors.white
+                      : Theme.of(context).colorScheme.primary,
                 ),
               ),
               const SizedBox(height: 7),
@@ -617,16 +627,19 @@ class StoreLogo extends StatelessWidget {
     final placeholder = Container(
       width: size,
       height: size,
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [AppColors.wineSoft, Color(0xFFEBD3D8)],
+          colors: [
+            Theme.of(context).colorScheme.primaryContainer,
+            Theme.of(context).colorScheme.secondaryContainer,
+          ],
         ),
       ),
       child: Icon(
         Icons.storefront_rounded,
-        color: AppColors.wine,
+        color: Theme.of(context).colorScheme.primary,
         size: size * 0.42,
       ),
     );
