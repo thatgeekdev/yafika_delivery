@@ -11,6 +11,7 @@ import '../../../core/router/app_router.dart';
 import '../../../core/session/session_controller.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/async_views.dart';
+import '../../../core/widgets/theme_mode_widgets.dart';
 import '../data/courier_models.dart';
 import '../data/courier_repository.dart';
 import 'courier_providers.dart';
@@ -125,6 +126,7 @@ class _CourierHomeScreenState extends ConsumerState<CourierHomeScreen> {
             icon: const Icon(Icons.payments_outlined),
             onPressed: () => context.push(AppRoutes.earnings),
           ),
+          const ThemeModeButton(),
           IconButton(
             key: const Key('home-logout'),
             tooltip: 'Sair',

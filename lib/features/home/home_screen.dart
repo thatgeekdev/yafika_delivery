@@ -7,6 +7,7 @@ import '../../core/config/config_providers.dart';
 import '../../core/router/app_router.dart';
 import '../../core/session/session_controller.dart';
 import '../../core/widgets/brand_widgets.dart';
+import '../../core/widgets/theme_mode_widgets.dart';
 import '../notifications/presentation/notification_providers.dart';
 
 /// First screen of both apps while the real flows are being built.
@@ -53,6 +54,8 @@ class HomeScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 24),
                 Chip(label: Text(flavor.audienceLabel)),
+                const SizedBox(height: 24),
+                const ThemeModeSelector(),
                 if (session is SignedIn) ...[
                   const SizedBox(height: 24),
                   Text(

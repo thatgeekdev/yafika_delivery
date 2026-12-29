@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/session/session_controller.dart';
+import '../../../core/widgets/theme_mode_widgets.dart';
 import '../data/application_repository.dart';
 import 'photo_picker.dart';
 
@@ -119,6 +120,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       appBar: AppBar(
         title: const Text('Seja entregador'),
         actions: [
+          const ThemeModeButton(),
           IconButton(
             key: const Key('home-logout'),
             tooltip: 'Sair',
