@@ -22,9 +22,20 @@ class CartScreen extends ConsumerWidget {
       body: !state.loaded
           ? const Center(child: CircularProgressIndicator())
           : cart.isEmpty
-          ? const EmptyView(
-              message: 'O carrinho está vazio.',
-              icon: Icons.shopping_bag_outlined,
+          ? Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const EmptyView(
+                  message: 'O carrinho está vazio.',
+                  icon: Icons.shopping_bag_outlined,
+                ),
+                FilledButton.icon(
+                  key: const Key('cart-browse'),
+                  onPressed: () => context.go(AppRoutes.home),
+                  icon: const Icon(Icons.storefront_rounded),
+                  label: const Text('Ver lojas'),
+                ),
+              ],
             )
           : Column(
               children: [
@@ -187,7 +198,7 @@ class CartBar extends ConsumerWidget {
               borderRadius: BorderRadius.circular(22),
             ),
           ),
-          onPressed: () => context.push(AppRoutes.cart),
+          onPressed: () => context.go(AppRoutes.cart),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [

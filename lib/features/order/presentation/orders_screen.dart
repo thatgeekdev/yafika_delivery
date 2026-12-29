@@ -7,7 +7,10 @@ import 'package:go_router/go_router.dart';
 import '../../../core/format/dates.dart';
 import '../../../core/format/money.dart';
 import '../../../core/router/app_router.dart';
+import '../../../core/session/session_controller.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/async_views.dart';
+import '../../../core/widgets/sign_in_prompt.dart';
 import '../data/order_models.dart';
 import 'order_providers.dart';
 
@@ -41,6 +44,17 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // A visitor has no orders: invite them to sign in instead of asking the server.
+    if (ref.watch(sessionControllerProvider) is! SignedIn) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Os meus pedidos')),
+        body: const SignInPrompt(
+          message: 'Entre para ver e acompanhar os seus pedidos.',
+          icon: Icons.receipt_long_outlined,
+        ),
+      );
+    }
+
     final orders = ref.watch(ordersProvider);
 
     return Scaffold(
@@ -94,8 +108,12 @@ class _OrderCard extends StatelessWidget {
           child: Icon(
             order.isActive
                 ? Icons.delivery_dining_rounded
+                : order.status == 'completed'
+                ? Icons.check_circle_rounded
                 : Icons.receipt_long_rounded,
-            color: theme.colorScheme.primary,
+            color: order.status == 'completed'
+                ? AppColors.success
+                : theme.colorScheme.primary,
           ),
         ),
         onTap: () => context.push('${AppRoutes.orders}/${order.id}'),

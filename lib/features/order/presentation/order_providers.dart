@@ -28,3 +28,8 @@ final orderRatingProvider = FutureProvider.autoDispose.family<OrderRating?, int>
 final orderIssuesProvider = FutureProvider.autoDispose.family<List<OrderIssue>, int>(
   (ref, id) => ref.watch(orderRepositoryProvider).issues(id),
 );
+
+/// The receipts of an order (empty until a payment is confirmed).
+final orderReceiptsProvider = FutureProvider.autoDispose.family<List<OrderReceipt>, int>(
+  (ref, id) => ref.watch(orderRepositoryProvider).receipts(id),
+);

@@ -2,16 +2,20 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/format/dates.dart';
 import '../../../core/format/money.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/router/app_router.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/async_views.dart';
 import '../../courier/presentation/courier_providers.dart' show mapLauncherProvider, phoneLauncherProvider;
 import '../data/order_models.dart';
 import '../data/order_repository.dart';
 import 'order_feedback.dart';
 import 'order_providers.dart';
+import 'payment_section.dart';
 
 class OrderDetailScreen extends ConsumerStatefulWidget {
   const OrderDetailScreen({super.key, required this.orderId});
@@ -73,7 +77,18 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
     final order = ref.watch(orderProvider(widget.orderId));
 
     return Scaffold(
-      appBar: AppBar(title: Text(order.valueOrNull?.number ?? 'Pedido')),
+      appBar: AppBar(
+        title: Text(order.valueOrNull?.number ?? 'Pedido'),
+        // Right after placing an order there is nothing to go back to.
+        leading: context.canPop()
+            ? null
+            : IconButton(
+                key: const Key('order-back'),
+                tooltip: 'Os meus pedidos',
+                icon: const Icon(Icons.arrow_back_rounded),
+                onPressed: () => context.go(AppRoutes.orders),
+              ),
+      ),
       body: order.when(
         skipLoadingOnReload: true,
         loading: () => const Center(child: CircularProgressIndicator()),
@@ -88,6 +103,10 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
             children: [
               _StatusHeader(order: o),
               const SizedBox(height: 16),
+              if (o.isDirectPayment && o.paymentSplit != null && o.status != 'cancelled' && o.status != 'rejected') ...[
+                PaymentSection(order: o),
+                const SizedBox(height: 16),
+              ],
               _DeliverySection(orderId: o.id),
               _Timeline(order: o),
               const SizedBox(height: 24),
@@ -122,29 +141,82 @@ class _StatusHeader extends StatelessWidget {
 
   final Order order;
 
+  IconData get _icon => switch (order.status) {
+    'completed' => Icons.check_circle_rounded,
+    'cancelled' || 'rejected' => Icons.cancel_rounded,
+    'preparing' || 'accepted' => Icons.soup_kitchen_rounded,
+    'ready_for_pickup' => Icons.shopping_bag_rounded,
+    _ => Icons.hourglass_top_rounded,
+  };
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final bad = order.status == 'cancelled' || order.status == 'rejected';
+    final onColor = bad ? scheme.onErrorContainer : Colors.white;
 
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: bad ? scheme.errorContainer : scheme.primaryContainer,
-        borderRadius: BorderRadius.circular(16),
+        gradient: bad ? null : AppColors.brandGradient,
+        color: bad ? scheme.errorContainer : null,
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: bad ? null : AppColors.softShadow,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
         children: [
-          Text(
-            orderStatusLabel(order.status),
-            key: const Key('order-status'),
-            style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+          Container(
+            width: 52,
+            height: 52,
+            decoration: BoxDecoration(
+              color: onColor.withValues(alpha: 0.16),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(_icon, color: onColor, size: 28),
           ),
-          if (order.storeName != null) Text(order.storeName!),
-          if (order.estimatedPrepMinutes != null && order.isActive)
-            Text('Preparação estimada: ${order.estimatedPrepMinutes} min'),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  orderStatusLabel(order.status),
+                  key: const Key('order-status'),
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: onColor,
+                  ),
+                ),
+                if (order.storeName != null)
+                  Text(
+                    order.storeName!,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: onColor.withValues(alpha: 0.85),
+                    ),
+                  ),
+                if (order.estimatedPrepMinutes != null && order.isActive)
+                  Text(
+                    'Preparação estimada: ${order.estimatedPrepMinutes} min',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: onColor.withValues(alpha: 0.85),
+                    ),
+                  ),
+                if (paymentHint(order) case final hint?)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text(
+                      hint,
+                      key: const Key('payment-hint'),
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: bad ? onColor : AppColors.gold,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
         ],
       ),
     );
@@ -313,7 +385,11 @@ class _Summary extends StatelessWidget {
         const SizedBox(height: 4),
         row('Total', order.totalMinor, bold: true),
         const SizedBox(height: 12),
-        const Text('Pagamento: numerário na entrega'),
+        Text(
+          order.isDirectPayment
+              ? 'Pagamento: produtos à loja (M-Pesa) e entrega ao entregador (numerário)'
+              : 'Pagamento: numerário na entrega',
+        ),
         if (order.referencePoint != null)
           Text('Entrega em: ${order.neighborhood ?? ''} · ${order.referencePoint}'),
         if (order.notes != null) Text('Nota: ${order.notes}'),

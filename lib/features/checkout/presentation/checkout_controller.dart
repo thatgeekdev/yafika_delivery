@@ -16,6 +16,15 @@ final idempotencyKeyGeneratorProvider = Provider<String Function()>((ref) {
   return () => 'yf-${List.generate(24, (_) => alphabet[random.nextInt(alphabet.length)]).join()}';
 });
 
+/// How the customer pays. The values are what the API expects.
+abstract final class PayMethod {
+  /// Products to the store by M-Pesa, delivery to the courier in cash.
+  static const String direct = 'direct';
+
+  /// Everything to the courier, in cash at the door.
+  static const String cash = 'cash';
+}
+
 /// "Now", replaceable in tests.
 final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
 
@@ -29,6 +38,7 @@ class CheckoutState {
     this.notes = '',
     this.placed,
     this.addressesLoaded = false,
+    this.paymentMethod = PayMethod.direct,
   });
 
   final Address? address;
@@ -41,6 +51,7 @@ class CheckoutState {
   final String notes;
   final Order? placed;
   final bool addressesLoaded;
+  final String paymentMethod;
 
   bool get busy => quoting || placing;
 
@@ -53,6 +64,7 @@ class CheckoutState {
     String? notes,
     Order? placed,
     bool? addressesLoaded,
+    String? paymentMethod,
   }) => CheckoutState(
     address: address ?? this.address,
     quote: quote != null ? quote() : this.quote,
@@ -62,6 +74,7 @@ class CheckoutState {
     notes: notes ?? this.notes,
     placed: placed ?? this.placed,
     addressesLoaded: addressesLoaded ?? this.addressesLoaded,
+    paymentMethod: paymentMethod ?? this.paymentMethod,
   );
 }
 
@@ -93,6 +106,14 @@ class CheckoutController extends AutoDisposeNotifier<CheckoutState> {
   }
 
   void setNotes(String value) => state = state.copyWith(notes: value);
+
+  /// Changing the way of paying keeps the same quote (the price is the same),
+  /// but is a new attempt: it must not reuse the idempotency key of the other.
+  void selectPaymentMethod(String method) {
+    if (method == state.paymentMethod) return;
+    _key = null;
+    state = state.copyWith(paymentMethod: method, message: () => null);
+  }
 
   Future<void> requote({String? notice}) async {
     final address = state.address;
@@ -133,6 +154,7 @@ class CheckoutController extends AutoDisposeNotifier<CheckoutState> {
       final order = await ref.read(orderRepositoryProvider).place(
         quoteId: quote.id,
         idempotencyKey: _key!,
+        paymentMethod: state.paymentMethod,
         notes: state.notes,
       );
       ref.read(cartProvider.notifier).clear();

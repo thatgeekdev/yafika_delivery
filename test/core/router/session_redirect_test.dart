@@ -53,17 +53,26 @@ void main() {
     }
   });
 
-  test('guest browsing lets visitors see home and stores, nothing else', () {
-    for (final path in [AppRoutes.home, '/lojas/3']) {
+  test('guest browsing lets visitors see the four tabs and the stores, nothing else', () {
+    for (final path in [
+      AppRoutes.home,
+      AppRoutes.orders,
+      AppRoutes.cart,
+      AppRoutes.account,
+      '/lojas/3',
+    ]) {
       expect(
         sessionRedirect(const SignedOut(), path, guestBrowsing: true),
         isNull,
       );
     }
-    expect(
-      sessionRedirect(const SignedOut(), AppRoutes.account, guestBrowsing: true),
-      AppRoutes.login,
-    );
+    // Checkout and an order's detail need an account.
+    for (final path in [AppRoutes.checkout, '${AppRoutes.orders}/9']) {
+      expect(
+        sessionRedirect(const SignedOut(), path, guestBrowsing: true),
+        AppRoutes.login,
+      );
+    }
     // Without guest browsing (courier app) home needs an account.
     expect(sessionRedirect(const SignedOut(), AppRoutes.home), AppRoutes.login);
   });

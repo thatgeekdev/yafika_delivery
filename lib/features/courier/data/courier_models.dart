@@ -35,6 +35,7 @@ class CourierOffer {
     required this.currency,
     required this.paymentMethod,
     required this.collectCashMinor,
+    this.collectScope = CollectScope.total,
   });
 
   final int id;
@@ -49,7 +50,13 @@ class CourierOffer {
   final String paymentMethod;
   final int collectCashMinor;
 
-  bool get isCash => paymentMethod == 'cash';
+  /// What the courier collects: the whole order, or only the delivery fee
+  /// (the products were already paid to the store).
+  final String collectScope;
+
+  bool get isCash => paymentMethod == 'cash' || paymentMethod == 'direct';
+
+  bool get collectsDeliveryOnly => collectScope == CollectScope.deliveryOnly;
 
   /// Whole seconds left at [now], never negative.
   int secondsLeft(DateTime now) {
@@ -71,8 +78,15 @@ class CourierOffer {
       currency: json['currency'].toString(),
       paymentMethod: json['payment_method'].toString(),
       collectCashMinor: _int(json['collect_cash_minor'] ?? 0),
+      collectScope: json['collect_scope']?.toString() ?? CollectScope.total,
     );
   }
+}
+
+/// How much of the order the courier collects from the customer.
+abstract final class CollectScope {
+  static const String total = 'total';
+  static const String deliveryOnly = 'delivery_only';
 }
 
 /// Where a delivery is in the courier's steps.
@@ -106,6 +120,7 @@ class ActiveDelivery {
     required this.courierAmountMinor,
     required this.collectCashMinor,
     required this.currency,
+    this.collectScope = CollectScope.total,
   });
 
   final int id;
@@ -128,6 +143,11 @@ class ActiveDelivery {
   final int courierAmountMinor;
   final int collectCashMinor;
   final String currency;
+
+  /// `delivery_only` when the products were already paid to the store.
+  final String collectScope;
+
+  bool get collectsDeliveryOnly => collectScope == CollectScope.deliveryOnly;
 
   /// The order is already with the courier: the next place is the customer.
   bool get goingToCustomer =>
@@ -157,6 +177,7 @@ class ActiveDelivery {
       customerPhone: customer?['phone']?.toString(),
       courierAmountMinor: _int(json['courier_amount_minor']),
       collectCashMinor: _int(json['collect_cash_minor'] ?? 0),
+      collectScope: json['collect_scope']?.toString() ?? CollectScope.total,
       currency: json['currency'].toString(),
     );
   }

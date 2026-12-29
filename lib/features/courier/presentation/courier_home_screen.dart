@@ -100,7 +100,7 @@ class _CourierHomeScreenState extends ConsumerState<CourierHomeScreen> {
         await repo.declineOffer(offer.id);
       }
       _reload();
-      if (accept && mounted) unawaited(context.push(AppRoutes.activeDelivery));
+      if (accept && mounted) context.go(AppRoutes.activeDelivery);
     } on ApiException catch (e) {
       if (mounted) setState(() => _message = e.message);
       _reload();
@@ -124,7 +124,7 @@ class _CourierHomeScreenState extends ConsumerState<CourierHomeScreen> {
             key: const Key('courier-earnings'),
             tooltip: 'Ganhos',
             icon: const Icon(Icons.payments_outlined),
-            onPressed: () => context.push(AppRoutes.earnings),
+            onPressed: () => context.go(AppRoutes.earnings),
           ),
           const ThemeModeButton(),
           IconButton(
@@ -286,7 +286,7 @@ class _ActiveCard extends StatelessWidget {
         title: Text('Entrega em curso · ${delivery.orderNumber}'),
         subtitle: Text(deliveryStepLabel(delivery.status)),
         trailing: const Icon(Icons.chevron_right_rounded),
-        onTap: () => context.push(AppRoutes.activeDelivery),
+        onTap: () => context.go(AppRoutes.activeDelivery),
       ),
     );
   }
@@ -387,7 +387,8 @@ class _OfferCardState extends State<OfferCard> {
             ),
             if (offer.isCash)
               Text(
-                'Cobrar ao cliente: ${formatMoney(offer.collectCashMinor, currency: offer.currency)}',
+                'Cobrar ao cliente: ${formatMoney(offer.collectCashMinor, currency: offer.currency)}'
+                '${offer.collectsDeliveryOnly ? ' (só a entrega)' : ''}',
                 key: const Key('offer-cash'),
               ),
             const SizedBox(height: 12),

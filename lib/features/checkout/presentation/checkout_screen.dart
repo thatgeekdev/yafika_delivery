@@ -136,12 +136,36 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           const SizedBox(height: 24),
           Text('Pagamento', style: theme.textTheme.titleMedium),
           const SizedBox(height: 8),
-          const ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: Icon(Icons.radio_button_checked),
-            title: Text('Numerário na entrega'),
-            subtitle: Text('Pague ao entregador quando receber.'),
+          _MethodTile(
+            tileKey: const Key('pay-direct'),
+            selected: checkout.paymentMethod == PayMethod.direct,
+            icon: Icons.phone_android_rounded,
+            title: 'Pagar à loja e ao entregador',
+            subtitle: quote == null
+                ? 'Produtos à loja por M-Pesa; entrega ao entregador em numerário.'
+                : 'Agora, à loja por M-Pesa: ${formatMoney(quote.itemsSubtotalMinor, currency: quote.currency)}\n'
+                      'Na entrega, ao entregador em numerário: ${formatMoney(quote.deliveryFeeMinor, currency: quote.currency)}',
+            onTap: () => controller.selectPaymentMethod(PayMethod.direct),
           ),
+          const SizedBox(height: 8),
+          _MethodTile(
+            tileKey: const Key('pay-cash'),
+            selected: checkout.paymentMethod == PayMethod.cash,
+            icon: Icons.payments_outlined,
+            title: 'Tudo em numerário na entrega',
+            subtitle: 'Pague tudo ao entregador quando receber.',
+            onTap: () => controller.selectPaymentMethod(PayMethod.cash),
+          ),
+          if (checkout.paymentMethod == PayMethod.direct)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                'Depois de confirmar, a app mostra o número M-Pesa da loja. '
+                'A loja só começa a preparar quando confirmar o seu pagamento.',
+                key: const Key('pay-direct-note'),
+                style: theme.textTheme.bodySmall,
+              ),
+            ),
           const SizedBox(height: 16),
           TextField(
             key: const Key('order-notes'),
@@ -175,6 +199,53 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                     ),
             ),
         ],
+      ),
+    );
+  }
+}
+
+/// One way of paying, as a selectable card.
+class _MethodTile extends StatelessWidget {
+  const _MethodTile({
+    required this.tileKey,
+    required this.selected,
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final Key tileKey;
+  final bool selected;
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
+    return Card(
+      margin: EdgeInsets.zero,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(
+          color: selected ? scheme.primary : scheme.outlineVariant,
+          width: selected ? 2 : 1,
+        ),
+      ),
+      child: ListTile(
+        key: tileKey,
+        onTap: onTap,
+        selected: selected,
+        leading: Icon(icon, color: selected ? scheme.primary : null),
+        title: Text(title),
+        subtitle: Text(subtitle),
+        trailing: Icon(
+          selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
+          color: selected ? scheme.primary : null,
+        ),
       ),
     );
   }

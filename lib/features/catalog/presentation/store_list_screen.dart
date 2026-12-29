@@ -124,7 +124,7 @@ class _StoreListScreenState extends ConsumerState<StoreListScreen> {
                     foregroundColor: Colors.white,
                   ),
                   icon: const Icon(Icons.person_outline),
-                  onPressed: () => context.push(AppRoutes.account),
+                  onPressed: () => context.go(AppRoutes.account),
                 )
               else
                 TextButton(

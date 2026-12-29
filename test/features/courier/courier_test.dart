@@ -26,6 +26,11 @@ class Harness {
 Future<Harness> pumpCourier(WidgetTester tester, FakeCourierRepository repo) async {
   final h = Harness(repo);
 
+  // Tall enough that the bottom bar never hides what the tests tap.
+  tester.view.physicalSize = const Size(800, 1400);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.reset);
+
   await tester.pumpWidget(
     ProviderScope(
       overrides: [

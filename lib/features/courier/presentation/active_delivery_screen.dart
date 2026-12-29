@@ -160,9 +160,19 @@ class _ActiveDeliveryScreenState extends ConsumerState<ActiveDeliveryScreen> {
                 'Ganha ${formatMoney(delivery.courierAmountMinor, currency: delivery.currency)}',
               ),
               subtitle: delivery.collectCashMinor > 0
-                  ? Text(
-                      'Cobrar ao cliente: ${formatMoney(delivery.collectCashMinor, currency: delivery.currency)}',
-                      key: const Key('delivery-cash'),
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Cobrar ao cliente: ${formatMoney(delivery.collectCashMinor, currency: delivery.currency)}',
+                          key: const Key('delivery-cash'),
+                        ),
+                        if (delivery.collectsDeliveryOnly)
+                          const Text(
+                            'Só a entrega, em numerário. Os produtos o cliente já pagou à loja.',
+                            key: Key('delivery-cash-scope'),
+                          ),
+                      ],
                     )
                   : const Text('Já pago. Não cobre nada ao cliente.'),
             ),
