@@ -109,6 +109,9 @@ Order testOrder({
   int id = 9,
   String status = 'pending_partner',
   List<TimelineEntry>? timeline,
+  String storeName = 'Pizzaria Beira',
+  int totalMinor = 105782,
+  DateTime? placedAt,
 }) => Order(
   id: id,
   number: 'YF-${id.toString().padLeft(6, '0')}',
@@ -116,7 +119,7 @@ Order testOrder({
   paymentStatus: 'pending',
   paymentMethod: 'cash',
   currency: 'MZN',
-  storeName: 'Pizzaria Beira',
+  storeName: storeName,
   items: const [
     PricedItem(
       name: 'Pizza Margherita',
@@ -128,8 +131,8 @@ Order testOrder({
   ],
   itemsSubtotalMinor: 90000,
   deliveryFeeMinor: 15782,
-  totalMinor: 105782,
-  placedAt: DateTime.utc(2026, 12, 15, 12),
+  totalMinor: totalMinor,
+  placedAt: placedAt ?? DateTime.utc(2026, 12, 15, 12),
   neighborhood: 'Macuti',
   referencePoint: 'Portão azul',
   timeline: timeline ??
@@ -161,6 +164,7 @@ class FakeOrderRepository implements OrderRepository {
 
   List<Order> orders = [];
   ApiException? quoteError;
+  ApiException? listError;
   int getCalls = 0;
   Order? current;
   OrderDelivery? deliveryToReturn;
@@ -198,10 +202,14 @@ class FakeOrderRepository implements OrderRepository {
   }
 
   @override
-  Future<List<Order>> list({bool? active}) async => [
-    for (final o in orders)
-      if (active == null || o.isActive == active) o,
-  ];
+  Future<List<Order>> list({bool? active}) async {
+    if (listError != null) throw listError!;
+
+    return [
+      for (final o in orders)
+        if (active == null || o.isActive == active) o,
+    ];
+  }
 
   @override
   Future<Order> get(int id) async {

@@ -11,9 +11,11 @@ import 'package:yafika_delivery/features/courier/data/courier_repository.dart';
 import 'package:yafika_delivery/features/diagnostics/data/health_repository.dart';
 import 'package:yafika_delivery/features/diagnostics/data/health_status.dart';
 import 'package:yafika_delivery/features/home/home_screen.dart';
+import 'package:yafika_delivery/features/order/data/order_repository.dart';
 
 import 'support/catalog_fakes.dart';
 import 'support/courier_fakes.dart';
+import 'support/order_fakes.dart';
 import 'support/screen.dart';
 import 'support/session_fakes.dart';
 
@@ -26,6 +28,7 @@ void main() {
           appFlavorProvider.overrideWithValue(AppFlavor.cliente),
           signedInSession(),
           catalogRepositoryProvider.overrideWithValue(FakeCatalogRepository()),
+          orderRepositoryProvider.overrideWithValue(FakeOrderRepository()),
         ],
         child: const YafikaApp(),
       ),
@@ -62,6 +65,7 @@ void main() {
           appFlavorProvider.overrideWithValue(AppFlavor.cliente),
           signedInSession(),
           catalogRepositoryProvider.overrideWithValue(FakeCatalogRepository()),
+          orderRepositoryProvider.overrideWithValue(FakeOrderRepository()),
         ],
         child: const YafikaApp(),
       ),
@@ -83,6 +87,7 @@ void main() {
           appFlavorProvider.overrideWithValue(AppFlavor.cliente),
           signedInSession(),
           catalogRepositoryProvider.overrideWithValue(FakeCatalogRepository()),
+          orderRepositoryProvider.overrideWithValue(FakeOrderRepository()),
           healthRepositoryProvider.overrideWithValue(_OkHealthRepository()),
         ],
         child: const YafikaApp(),

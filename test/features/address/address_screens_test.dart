@@ -10,9 +10,11 @@ import 'package:yafika_delivery/core/session/session_controller.dart';
 import 'package:yafika_delivery/features/address/data/address_repository.dart';
 import 'package:yafika_delivery/features/cart/data/cart_store.dart';
 import 'package:yafika_delivery/features/catalog/data/catalog_repository.dart';
+import 'package:yafika_delivery/features/order/data/order_repository.dart';
 
 import '../../support/address_fakes.dart';
 import '../../support/catalog_fakes.dart';
+import '../../support/order_fakes.dart';
 import '../../support/session_fakes.dart';
 import '../../support/screen.dart';
 
@@ -29,6 +31,7 @@ Future<void> pumpApp(
         appFlavorProvider.overrideWithValue(AppFlavor.cliente),
         sessionControllerProvider.overrideWith(() => FakeSession(const SignedIn(testUser))),
         catalogRepositoryProvider.overrideWithValue(FakeCatalogRepository()),
+        orderRepositoryProvider.overrideWithValue(FakeOrderRepository()),
         cartStoreProvider.overrideWithValue(InMemoryCartStore()),
         addressRepositoryProvider.overrideWithValue(addresses),
         locationServiceProvider.overrideWithValue(location ?? FakeLocationService()),

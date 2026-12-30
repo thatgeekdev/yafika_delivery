@@ -60,6 +60,32 @@ void main() {
     expect(find.text('Padaria Central'), findsNothing);
   });
 
+  testWidgets('the "Abertas agora" chip swaps its icon instead of showing two', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    Finder icon(IconData data) => find.descendant(
+      of: find.byKey(const Key('filter-open')),
+      matching: find.byIcon(data),
+    );
+
+    expect(icon(Icons.schedule_rounded), findsOneWidget);
+    expect(icon(Icons.check_circle_rounded), findsNothing);
+
+    await tester.tap(find.byKey(const Key('filter-open')));
+    await tester.pumpAndSettle();
+
+    expect(icon(Icons.check_circle_rounded), findsOneWidget);
+    expect(icon(Icons.schedule_rounded), findsNothing);
+    expect(icon(Icons.check), findsNothing);
+
+    await tester.tap(find.byKey(const Key('filter-open')));
+    await tester.pumpAndSettle();
+
+    expect(icon(Icons.schedule_rounded), findsOneWidget);
+    expect(icon(Icons.check_circle_rounded), findsNothing);
+  });
+
   testWidgets('searching waits for a pause in typing', (tester) async {
     final repo = await pumpApp(tester);
     final before = repo.storeCalls.length;

@@ -233,7 +233,13 @@ class _StoreListScreenState extends ConsumerState<StoreListScreen> {
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
             child: FilterChip(
               key: const Key('filter-open'),
-              avatar: const Icon(Icons.schedule_rounded, size: 18),
+              // One icon only: the clock when off, a check when on (the
+              // chip's own check mark would sit next to the clock).
+              avatar: Icon(
+                filter.openNow ? Icons.check_circle_rounded : Icons.schedule_rounded,
+                size: 18,
+              ),
+              showCheckmark: false,
               label: const Text('Abertas agora'),
               selected: filter.openNow,
               onSelected: (value) => ref
@@ -654,6 +660,8 @@ class StoreLogo extends StatelessWidget {
               height: size,
               fit: BoxFit.cover,
               cacheWidth: (size * 2).round(),
+              filterQuality: FilterQuality.low,
+              gaplessPlayback: true,
               errorBuilder: (_, _, _) => placeholder,
               loadingBuilder: (context, child, progress) =>
                   progress == null ? child : placeholder,

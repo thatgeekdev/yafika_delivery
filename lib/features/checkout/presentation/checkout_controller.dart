@@ -7,6 +7,7 @@ import '../../address/data/address_repository.dart';
 import '../../cart/presentation/cart_controller.dart';
 import '../../order/data/order_models.dart';
 import '../../order/data/order_repository.dart';
+import '../../order/presentation/order_providers.dart';
 
 /// Makes a fresh idempotency key. Overridden in tests.
 final idempotencyKeyGeneratorProvider = Provider<String Function()>((ref) {
@@ -158,6 +159,8 @@ class CheckoutController extends AutoDisposeNotifier<CheckoutState> {
         notes: state.notes,
       );
       ref.read(cartProvider.notifier).clear();
+      // The orders list and the account summary now have one more order.
+      ref.invalidate(ordersProvider);
       state = state.copyWith(placing: false, placed: order);
     } on ApiException catch (e) {
       if (e.code == 'quote_expired') {

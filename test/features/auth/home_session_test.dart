@@ -6,8 +6,10 @@ import 'package:yafika_delivery/core/config/app_flavor.dart';
 import 'package:yafika_delivery/core/config/config_providers.dart';
 import 'package:yafika_delivery/core/session/session_controller.dart';
 import 'package:yafika_delivery/features/catalog/data/catalog_repository.dart';
+import 'package:yafika_delivery/features/order/data/order_repository.dart';
 
 import '../../support/catalog_fakes.dart';
+import '../../support/order_fakes.dart';
 import '../../support/screen.dart';
 import '../../support/session_fakes.dart';
 
@@ -25,6 +27,7 @@ void main() {
           appFlavorProvider.overrideWithValue(flavor),
           sessionControllerProvider.overrideWith(() => fake),
           catalogRepositoryProvider.overrideWithValue(FakeCatalogRepository()),
+          orderRepositoryProvider.overrideWithValue(FakeOrderRepository()),
         ],
         child: const YafikaApp(),
       ),

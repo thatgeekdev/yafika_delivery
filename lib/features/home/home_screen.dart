@@ -10,7 +10,10 @@ import '../../core/theme/app_colors.dart';
 import '../../core/widgets/brand_widgets.dart';
 import '../../core/widgets/sign_in_prompt.dart';
 import '../../core/widgets/theme_mode_widgets.dart';
+import '../courier/presentation/courier_providers.dart';
 import '../notifications/presentation/notification_providers.dart';
+import '../order/presentation/order_providers.dart';
+import 'account_dashboard.dart';
 
 /// Separador "Conta" das duas apps: quem sou, atalhos, aspecto e sair.
 class HomeScreen extends ConsumerWidget {
@@ -79,7 +82,8 @@ class _SignedInView extends ConsumerWidget {
     final unread = ref.watch(unreadNotificationsProvider).valueOrNull ?? 0;
     final isCustomer = flavor == AppFlavor.cliente;
 
-    return ListView(
+    final list = ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
       padding: EdgeInsets.zero,
       children: [
         BrandHeader(
@@ -173,6 +177,8 @@ class _SignedInView extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              if (isCustomer) const CustomerDashboard() else const CourierDashboard(),
+              const SizedBox(height: 20),
               if (isCustomer) ...[
                 _AccountTile(
                   tileKey: const Key('home-addresses'),
@@ -217,6 +223,22 @@ class _SignedInView extends ConsumerWidget {
           ),
         ),
       ],
+    );
+
+    return RefreshIndicator(
+      onRefresh: () async {
+        ref.invalidate(unreadNotificationsProvider);
+        try {
+          if (isCustomer) {
+            await ref.refresh(ordersProvider.future);
+          } else {
+            await ref.refresh(courierEarningsProvider.future);
+          }
+        } catch (_) {
+          // The dashboard shows its own retry button.
+        }
+      },
+      child: list,
     );
   }
 

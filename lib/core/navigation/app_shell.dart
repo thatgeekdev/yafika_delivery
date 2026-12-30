@@ -94,7 +94,7 @@ class AppShell extends ConsumerWidget {
     final isCustomer = flavor == AppFlavor.cliente;
     final tabs = isCustomer ? customerTabs : courierTabs;
     final showBar = isCustomer || ref.watch(courierApprovedProvider);
-    final cartCount = isCustomer ? ref.watch(cartProvider).cart.itemCount : 0;
+    final cartCount = isCustomer ? ref.watch(cartProvider.select((s) => s.cart.itemCount)) : 0;
 
     return Scaffold(
       body: navigationShell,

@@ -24,10 +24,15 @@ class OrdersScreen extends ConsumerStatefulWidget {
 class _OrdersScreenState extends ConsumerState<OrdersScreen> {
   Timer? _refresh;
 
+  /// False while another bottom-bar tab is on top: the tabs stay alive in the
+  /// background, and a hidden screen must not keep polling the server.
+  bool _visible = true;
+
   @override
   void initState() {
     super.initState();
     _refresh = Timer.periodic(orderRefreshInterval, (_) {
+      if (!_visible) return;
       final orders = ref.read(ordersProvider).valueOrNull;
       // Only keep asking while something is still moving.
       if (orders != null && orders.any((o) => o.isActive)) {
@@ -44,6 +49,15 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final wasVisible = _visible;
+    _visible = TickerMode.of(context);
+    if (_visible && !wasVisible) {
+      // Back on this tab: show what changed while it was hidden.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) ref.invalidate(ordersProvider);
+      });
+    }
+
     // A visitor has no orders: invite them to sign in instead of asking the server.
     if (ref.watch(sessionControllerProvider) is! SignedIn) {
       return Scaffold(
