@@ -222,9 +222,11 @@ class _SignedInView extends ConsumerWidget {
         ref.invalidate(unreadNotificationsProvider);
         try {
           if (isCustomer) {
-            await ref.refresh(ordersProvider.future);
+            ref.invalidate(ordersProvider);
+            await ref.read(ordersProvider.future);
           } else {
-            await ref.refresh(courierEarningsProvider.future);
+            ref.invalidate(courierEarningsProvider);
+            await ref.read(courierEarningsProvider.future);
           }
         } catch (_) {
           // The dashboard shows its own retry button.
