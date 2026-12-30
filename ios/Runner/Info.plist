@@ -43,6 +43,10 @@
 	</array>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>A câmara serve para tirar a sua foto de perfil e, se for entregador, as fotos do registo.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>A galeria serve para escolher a sua foto de perfil.</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 </dict>

@@ -6,7 +6,6 @@ import '../../core/config/app_flavor.dart';
 import '../../core/config/config_providers.dart';
 import '../../core/router/app_router.dart';
 import '../../core/session/session_controller.dart';
-import '../../core/theme/app_colors.dart';
 import '../../core/widgets/brand_widgets.dart';
 import '../../core/widgets/sign_in_prompt.dart';
 import '../../core/widgets/theme_mode_widgets.dart';
@@ -14,6 +13,7 @@ import '../courier/presentation/courier_providers.dart';
 import '../notifications/presentation/notification_providers.dart';
 import '../order/presentation/order_providers.dart';
 import 'account_dashboard.dart';
+import 'profile_photo.dart';
 
 /// Separador "Conta" das duas apps: quem sou, atalhos, aspecto e sair.
 class HomeScreen extends ConsumerWidget {
@@ -28,7 +28,7 @@ class HomeScreen extends ConsumerWidget {
 
     return Scaffold(
       body: session is SignedIn
-          ? _SignedInView(user: session.user.name, first: session.user.firstName, phone: session.user.phone, flavor: flavor)
+          ? _SignedInView(user: session.user.name, first: session.user.firstName, phone: session.user.phone, avatarUrl: session.user.avatarUrl, flavor: flavor)
           : const _GuestView(),
     );
   }
@@ -68,12 +68,14 @@ class _SignedInView extends ConsumerWidget {
     required this.user,
     required this.first,
     required this.phone,
+    required this.avatarUrl,
     required this.flavor,
   });
 
   final String user;
   final String first;
   final String phone;
+  final String? avatarUrl;
   final AppFlavor flavor;
 
   @override
@@ -116,17 +118,7 @@ class _SignedInView extends ConsumerWidget {
               const SizedBox(height: 18),
               Row(
                 children: [
-                  CircleAvatar(
-                    radius: 30,
-                    backgroundColor: AppColors.gold,
-                    child: Text(
-                      _initials(user),
-                      style: theme.textTheme.titleLarge?.copyWith(
-                        color: AppColors.wineDark,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
+                  ProfilePhotoButton(name: user, avatarUrl: avatarUrl),
                   const SizedBox(width: 16),
                   Expanded(
                     child: Column(
@@ -240,15 +232,6 @@ class _SignedInView extends ConsumerWidget {
       },
       child: list,
     );
-  }
-
-  /// "Maria Joaquina" -> "MJ"; one name -> its first letter.
-  static String _initials(String name) {
-    final parts = name.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
-    if (parts.isEmpty) return '?';
-    if (parts.length == 1) return parts.first.substring(0, 1).toUpperCase();
-
-    return (parts.first.substring(0, 1) + parts.last.substring(0, 1)).toUpperCase();
   }
 }
 

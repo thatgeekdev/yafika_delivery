@@ -10,6 +10,7 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/async_views.dart';
+import '../../../core/widgets/user_avatar.dart';
 import '../../courier/presentation/courier_providers.dart' show mapLauncherProvider, phoneLauncherProvider;
 import '../data/order_models.dart';
 import '../data/order_repository.dart';
@@ -245,18 +246,36 @@ class _DeliverySection extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text('O seu entregador', style: theme.textTheme.titleMedium),
-            const SizedBox(height: 4),
-            Text(
-              delivery.courierName!,
-              key: const Key('courier-name'),
-              style: theme.textTheme.titleLarge,
-            ),
-            Text(
-              [
-                vehicleLabel(delivery.vehicle),
-                if (delivery.plate != null && delivery.plate!.isNotEmpty) delivery.plate!,
-              ].join(' · '),
-              key: const Key('courier-vehicle'),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                UserAvatar(
+                  key: const Key('courier-avatar'),
+                  name: delivery.courierName!,
+                  avatarUrl: delivery.courierAvatarUrl,
+                  radius: 26,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        delivery.courierName!,
+                        key: const Key('courier-name'),
+                        style: theme.textTheme.titleLarge,
+                      ),
+                      Text(
+                        [
+                          vehicleLabel(delivery.vehicle),
+                          if (delivery.plate != null && delivery.plate!.isNotEmpty) delivery.plate!,
+                        ].join(' · '),
+                        key: const Key('courier-vehicle'),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
             Wrap(
               spacing: 8,

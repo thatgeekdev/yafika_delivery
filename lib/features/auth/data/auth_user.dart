@@ -7,12 +7,16 @@ class AuthUser {
     required this.status,
     required this.roles,
     this.email,
+    this.avatarUrl,
   });
 
   final int id;
   final String name;
   final String phone;
   final String? email;
+
+  /// Profile photo (a public address), or null when there is none.
+  final String? avatarUrl;
   final String status;
   final List<String> roles;
 
@@ -29,6 +33,7 @@ class AuthUser {
       name: json['name'].toString(),
       phone: json['phone']?.toString() ?? '',
       email: json['email']?.toString(),
+      avatarUrl: json['avatar_url']?.toString(),
       status: json['status']?.toString() ?? 'active',
       roles: roles is List ? [for (final r in roles) r.toString()] : const [],
     );

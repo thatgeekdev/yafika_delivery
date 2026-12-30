@@ -51,6 +51,27 @@ class FakeSession extends SessionController {
   }
 
   @override
+  Future<void> updateAvatar(String path) async {
+    calls.add({'action': 'updateAvatar', 'path': path});
+    if (error != null) throw error!;
+    state = const SignedIn(AuthUser(
+      id: 12,
+      name: 'Maria Joaquina',
+      phone: '+258841234567',
+      status: 'active',
+      roles: ['cliente'],
+      avatarUrl: 'http://api.test/media/1/abcdef123456',
+    ));
+  }
+
+  @override
+  Future<void> removeAvatar() async {
+    calls.add({'action': 'removeAvatar'});
+    if (error != null) throw error!;
+    state = const SignedIn(testUser);
+  }
+
+  @override
   Future<void> logout() async {
     calls.add({'action': 'logout'});
     state = const SignedOut();

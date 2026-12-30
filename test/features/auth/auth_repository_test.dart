@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yafika_delivery/core/network/api_client.dart';
@@ -5,6 +7,7 @@ import 'package:yafika_delivery/core/network/api_exception.dart';
 import 'package:yafika_delivery/core/network/dio_factory.dart';
 import 'package:yafika_delivery/core/session/token_store.dart';
 import 'package:yafika_delivery/features/auth/data/auth_repository.dart';
+import 'package:yafika_delivery/features/auth/data/auth_user.dart';
 
 import '../../support/fake_http_adapter.dart';
 
@@ -176,5 +179,44 @@ void main() {
     await repo(adapter).logout();
 
     expect(await store.read(), isNull);
+  });
+
+  group('profile photo', () {
+    test('uploadAvatar sends the photo as multipart and returns the new avatar', () async {
+      final tmp = await Directory.systemTemp.createTemp('avatar');
+      final file = File('${tmp.path}/foto.jpg')..writeAsBytesSync([1, 2, 3]);
+      addTearDown(() => tmp.delete(recursive: true));
+
+      final adapter = FakeHttpAdapter(
+        (_) async => jsonResponse({
+          'data': {...userJson, 'avatar_url': 'http://api.test/media/7/abcdef123456'},
+        }, 200),
+      );
+
+      final user = await repo(adapter).uploadAvatar(file.path);
+
+      final request = adapter.requests.single;
+      expect(request.method, 'POST');
+      expect(request.path, '/me/avatar');
+      expect(request.data, isA<FormData>());
+      expect((request.data as FormData).files.single.key, 'photo');
+      expect(user.avatarUrl, 'http://api.test/media/7/abcdef123456');
+    });
+
+    test('removeAvatar deletes it and the user has no photo', () async {
+      final adapter = FakeHttpAdapter(
+        (_) async => jsonResponse({'data': {...userJson, 'avatar_url': null}}, 200),
+      );
+
+      final user = await repo(adapter).removeAvatar();
+
+      expect(adapter.requests.single.method, 'DELETE');
+      expect(adapter.requests.single.path, '/me/avatar');
+      expect(user.avatarUrl, isNull);
+    });
+
+    test('a user without avatar_url has no photo', () {
+      expect(AuthUser.fromJson(userJson).avatarUrl, isNull);
+    });
   });
 }

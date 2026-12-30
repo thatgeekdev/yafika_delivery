@@ -71,6 +71,18 @@ class SessionController extends Notifier<SessionState> {
     state = const SignedOut();
   }
 
+  /// Changes the profile photo and keeps the signed-in user up to date.
+  /// Failures (too big, not an image, offline) are thrown as [ApiException].
+  Future<void> updateAvatar(String path) async {
+    final user = await _auth.uploadAvatar(path);
+    state = SignedIn(user);
+  }
+
+  Future<void> removeAvatar() async {
+    final user = await _auth.removeAvatar();
+    state = SignedIn(user);
+  }
+
   /// The server rejected our token (revoked, expired, suspended).
   void expire() => state = const SignedOut();
 }

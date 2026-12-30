@@ -363,6 +363,7 @@ class OrderDelivery {
     required this.status,
     this.courierName,
     this.courierPhone,
+    this.courierAvatarUrl,
     this.vehicle,
     this.plate,
     this.latitude,
@@ -375,6 +376,9 @@ class OrderDelivery {
   final String status;
   final String? courierName;
   final String? courierPhone;
+
+  /// The courier's profile photo, when they have one.
+  final String? courierAvatarUrl;
   final String? vehicle;
   final String? plate;
   final double? latitude;
@@ -401,6 +405,7 @@ class OrderDelivery {
       status: json['status'].toString(),
       courierName: courier['name']?.toString(),
       courierPhone: courier['phone']?.toString(),
+      courierAvatarUrl: courier['avatar_url']?.toString(),
       vehicle: courier['vehicle']?.toString(),
       plate: courier['plate']?.toString(),
       latitude: position['latitude'] == null ? null : (position['latitude'] as num).toDouble(),

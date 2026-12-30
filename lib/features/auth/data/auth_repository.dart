@@ -128,6 +128,23 @@ class AuthRepository {
     }
   }
 
+  /// Sends a new profile photo (a file on the phone). The server crops it to a
+  /// square and returns the updated account.
+  Future<AuthUser> uploadAvatar(String path) async {
+    final form = FormData.fromMap({
+      'photo': await MultipartFile.fromFile(path, filename: 'perfil.jpg'),
+    });
+    final response = await _api.post('/me/avatar', data: form);
+
+    return AuthUser.fromJson(response.dataAsMap);
+  }
+
+  Future<AuthUser> removeAvatar() async {
+    final response = await _api.delete('/me/avatar');
+
+    return AuthUser.fromJson(response.dataAsMap);
+  }
+
   /// Ends the session on this device. The local token is always cleared, even
   /// if the server cannot be reached.
   Future<void> logout() async {
