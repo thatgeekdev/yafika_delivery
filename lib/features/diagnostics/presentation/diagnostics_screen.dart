@@ -30,7 +30,7 @@ class DiagnosticsScreen extends ConsumerWidget {
         padding: const EdgeInsets.all(16),
         children: [
           _InfoTile(label: 'App', value: flavor.appName),
-          _InfoTile(label: 'Ambiente da app', value: Env.appEnv),
+          const _InfoTile(label: 'Ambiente da app', value: Env.appEnv),
           _InfoTile(label: 'Endereço da API', value: ref.watch(apiBaseUrlProvider)),
           const Divider(height: 32),
           health.when(

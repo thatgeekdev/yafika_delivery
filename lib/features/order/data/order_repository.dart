@@ -135,6 +135,28 @@ class OrderRepository {
     return OrderIssue.fromJson(response.dataAsMap);
   }
 
+  /// Sends the M-Pesa reference of the products payment. The store then
+  /// confirms it received the money (or says it did not).
+  Future<Order> submitPaymentReference(int orderId, String reference) async {
+    await _api.post(
+      '/orders/$orderId/payment-reference',
+      data: {'reference': reference.trim()},
+    );
+    return get(orderId);
+  }
+
+  /// The receipts issued for this order so far (one per confirmed payment).
+  Future<List<OrderReceipt>> receipts(int orderId) async {
+    final response = await _api.get('/orders/$orderId/receipts');
+    final data = response.data;
+
+    return [
+      if (data is List)
+        for (final r in data)
+          if (r is Map) OrderReceipt.fromJson(r.map((k, v) => MapEntry(k.toString(), v))),
+    ];
+  }
+
   Future<Order> cancel(int id, String reason) async {
     final response = await _api.post('/orders/$id/cancel', data: {'reason': reason});
     return Order.fromJson(response.dataAsMap);

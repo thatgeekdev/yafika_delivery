@@ -10,7 +10,6 @@ import 'package:yafika_delivery/core/network/dio_factory.dart';
 import 'package:yafika_delivery/core/session/session_controller.dart';
 import 'package:yafika_delivery/features/courier/data/application_repository.dart';
 import 'package:yafika_delivery/features/courier/data/courier_repository.dart';
-import 'package:yafika_delivery/features/courier/presentation/courier_providers.dart';
 import 'package:yafika_delivery/features/courier/presentation/photo_picker.dart';
 
 import '../../support/courier_fakes.dart';

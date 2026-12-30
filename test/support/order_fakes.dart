@@ -30,10 +30,88 @@ Quote testQuote({
   expiresAt: expiresAt ?? DateTime.utc(2099),
 );
 
+/// An order paid the "store by M-Pesa, courier in cash" way.
+///
+/// [products] is the state of the products payment (`pending`, `submitted`,
+/// `rejected` or `confirmed`); the delivery payment is `confirmed` only when
+/// [deliveryPaid].
+Order testDirectOrder({
+  int id = 9,
+  String status = 'pending_partner',
+  String products = 'pending',
+  bool deliveryPaid = false,
+  String? reference,
+  String? rejectionNote,
+  String? mpesaNumber = '+258841112223',
+}) {
+  final base = testOrder(id: id, status: status);
+
+  return Order(
+    id: base.id,
+    number: base.number,
+    status: base.status,
+    paymentStatus: base.paymentStatus,
+    paymentMethod: 'direct',
+    currency: base.currency,
+    storeName: base.storeName,
+    items: base.items,
+    itemsSubtotalMinor: base.itemsSubtotalMinor,
+    deliveryFeeMinor: base.deliveryFeeMinor,
+    totalMinor: base.totalMinor,
+    placedAt: base.placedAt,
+    neighborhood: base.neighborhood,
+    referencePoint: base.referencePoint,
+    timeline: base.timeline,
+    paymentSplit: PaymentSplit(
+      storeName: 'Pizzaria Beira',
+      mpesaNumber: mpesaNumber,
+      mpesaHolder: 'Pizzaria Beira Lda',
+      parts: [
+        PaymentPart(
+          kind: 'products',
+          label: 'Produtos, pagos à loja',
+          payee: 'Pizzaria Beira',
+          method: 'mpesa',
+          amountMinor: 90000,
+          status: products,
+          reference: reference,
+          rejectionNote: rejectionNote,
+          receiptNumber: products == 'confirmed' ? 'YF-2026-000001' : null,
+        ),
+        PaymentPart(
+          kind: 'delivery',
+          label: 'Entrega, paga ao entregador',
+          payee: 'Entregador',
+          method: 'cash',
+          amountMinor: 15782,
+          status: deliveryPaid ? 'confirmed' : 'pending',
+          receiptNumber: deliveryPaid ? 'YF-2026-000002' : null,
+        ),
+      ],
+    ),
+  );
+}
+
+OrderReceipt testReceipt({String number = 'YF-2026-000001'}) => OrderReceipt(
+  number: number,
+  kind: 'products',
+  label: 'Produtos, pagos à loja',
+  payerName: 'Maria Joaquina',
+  payeeName: 'Pizzaria Beira',
+  amountMinor: 90000,
+  currency: 'MZN',
+  issuedAt: DateTime.utc(2026, 12, 15, 12, 5),
+  reference: 'CGH7K2L9P4',
+  printUrl: 'https://yafika.test/comprovativos/1?signature=abc',
+);
+
 Order testOrder({
   int id = 9,
   String status = 'pending_partner',
   List<TimelineEntry>? timeline,
+  String storeName = 'Pizzaria Beira',
+  int totalMinor = 105782,
+  DateTime? placedAt,
 }) => Order(
   id: id,
   number: 'YF-${id.toString().padLeft(6, '0')}',
@@ -41,7 +119,7 @@ Order testOrder({
   paymentStatus: 'pending',
   paymentMethod: 'cash',
   currency: 'MZN',
-  storeName: 'Pizzaria Beira',
+  storeName: storeName,
   items: const [
     PricedItem(
       name: 'Pizza Margherita',
@@ -53,8 +131,8 @@ Order testOrder({
   ],
   itemsSubtotalMinor: 90000,
   deliveryFeeMinor: 15782,
-  totalMinor: 105782,
-  placedAt: DateTime.utc(2026, 12, 15, 12),
+  totalMinor: totalMinor,
+  placedAt: placedAt ?? DateTime.utc(2026, 12, 15, 12),
   neighborhood: 'Macuti',
   referencePoint: 'Portão azul',
   timeline: timeline ??
@@ -73,11 +151,20 @@ class FakeOrderRepository implements OrderRepository {
   Completer<void>? placeGate;
 
   final List<({String quoteId, String key, String? notes})> placeCalls = [];
+
+  /// The `payment_method` of each place() call, in order.
+  final List<String> paymentMethods = [];
+
+  /// What submitPaymentReference() received, and what the server would answer.
+  final List<({int orderId, String reference})> references = [];
+  ApiException? referenceError;
+  List<OrderReceipt> receiptsToReturn = [];
   final List<({int addressId, List<CartLine> lines})> quoteCalls = [];
   final List<String> cancelled = [];
 
   List<Order> orders = [];
   ApiException? quoteError;
+  ApiException? listError;
   int getCalls = 0;
   Order? current;
   OrderDelivery? deliveryToReturn;
@@ -106,6 +193,7 @@ class FakeOrderRepository implements OrderRepository {
     String? notes,
   }) async {
     placeCalls.add((quoteId: quoteId, key: idempotencyKey, notes: notes));
+    paymentMethods.add(paymentMethod);
     if (placeGate != null) await placeGate!.future;
     if (placeErrors.isNotEmpty) throw placeErrors.removeAt(0);
     final placed = testOrder();
@@ -114,10 +202,14 @@ class FakeOrderRepository implements OrderRepository {
   }
 
   @override
-  Future<List<Order>> list({bool? active}) async => [
-    for (final o in orders)
-      if (active == null || o.isActive == active) o,
-  ];
+  Future<List<Order>> list({bool? active}) async {
+    if (listError != null) throw listError!;
+
+    return [
+      for (final o in orders)
+        if (active == null || o.isActive == active) o,
+    ];
+  }
 
   @override
   Future<Order> get(int id) async {
@@ -168,6 +260,17 @@ class FakeOrderRepository implements OrderRepository {
     issuesToReturn = [issue, ...issuesToReturn];
     return issue;
   }
+
+  @override
+  Future<Order> submitPaymentReference(int orderId, String reference) async {
+    if (referenceError != null) throw referenceError!;
+    references.add((orderId: orderId, reference: reference));
+    current = testDirectOrder(id: orderId, products: 'submitted', reference: reference);
+    return current!;
+  }
+
+  @override
+  Future<List<OrderReceipt>> receipts(int orderId) async => receiptsToReturn;
 
   @override
   Future<Order> cancel(int id, String reason) async {

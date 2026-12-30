@@ -63,6 +63,11 @@ Future<Harness> pumpCheckout(
     clock: DateTime.utc(2026, 12, 15, 12),
   );
 
+  // Tall enough for the whole checkout (two ways of paying) without scrolling.
+  tester.view.physicalSize = const Size(800, 1800);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.reset);
+
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -266,5 +271,56 @@ void main() {
       tester.widget<FilledButton>(find.byKey(const Key('confirm-order'))).onPressed,
       isNull,
     );
+  });
+  group('how to pay', () {
+    testWidgets('by default the store gets the products and the courier the delivery', (tester) async {
+      final h = await pumpCheckout(tester);
+
+      expect(find.byKey(const Key('pay-direct-note')), findsOneWidget);
+      expect(find.textContaining('à loja por M-Pesa: 900,00 MT'), findsOneWidget);
+      expect(find.textContaining('ao entregador em numerário: 157,82 MT'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('confirm-order')));
+      await tester.pumpAndSettle();
+
+      expect(h.orders.paymentMethods, ['direct']);
+    });
+
+    testWidgets('the customer can choose to pay everything in cash instead', (tester) async {
+      final h = await pumpCheckout(tester);
+
+      await tester.tap(find.byKey(const Key('pay-cash')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('pay-direct-note')), findsNothing);
+
+      await tester.tap(find.byKey(const Key('confirm-order')));
+      await tester.pumpAndSettle();
+
+      expect(h.orders.paymentMethods, ['cash']);
+    });
+
+    testWidgets('a store without M-Pesa shows the server message and cash still works', (tester) async {
+      final h = await pumpCheckout(tester);
+      h.orders.placeErrors.add(
+        const ApiException(
+          code: 'store_payment_not_configured',
+          message: 'Esta loja ainda não aceita pagamento à loja. Escolha outra forma ou outra loja.',
+          statusCode: 409,
+        ),
+      );
+
+      await tester.tap(find.byKey(const Key('confirm-order')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Esta loja ainda não aceita pagamento à loja'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('pay-cash')));
+      await tester.pumpAndSettle();
+      // A new way of paying is a new attempt: it gets its own idempotency key.
+      await tester.tap(find.byKey(const Key('confirm-order')));
+      await tester.pumpAndSettle();
+
+      expect(h.orders.paymentMethods, ['direct', 'cash']);
+      expect(h.orders.placeCalls.map((c) => c.key).toSet().length, 2);
+    });
   });
 }

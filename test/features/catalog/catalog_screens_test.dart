@@ -11,6 +11,7 @@ import 'package:yafika_delivery/features/catalog/data/catalog_repository.dart';
 
 import '../../support/catalog_fakes.dart';
 import '../../support/session_fakes.dart';
+import '../../support/screen.dart';
 
 Future<FakeCatalogRepository> pumpApp(
   WidgetTester tester, {
@@ -18,6 +19,8 @@ Future<FakeCatalogRepository> pumpApp(
   SessionState session = const SignedOut(),
 }) async {
   final repo = repository ?? FakeCatalogRepository();
+  useTallScreen(tester);
+
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -55,6 +58,32 @@ void main() {
     expect(repo.storeCalls.last.openNow, true);
     expect(find.text('Pizzaria Beira'), findsOneWidget);
     expect(find.text('Padaria Central'), findsNothing);
+  });
+
+  testWidgets('the "Abertas agora" chip swaps its icon instead of showing two', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    Finder icon(IconData data) => find.descendant(
+      of: find.byKey(const Key('filter-open')),
+      matching: find.byIcon(data),
+    );
+
+    expect(icon(Icons.schedule_rounded), findsOneWidget);
+    expect(icon(Icons.check_circle_rounded), findsNothing);
+
+    await tester.tap(find.byKey(const Key('filter-open')));
+    await tester.pumpAndSettle();
+
+    expect(icon(Icons.check_circle_rounded), findsOneWidget);
+    expect(icon(Icons.schedule_rounded), findsNothing);
+    expect(icon(Icons.check), findsNothing);
+
+    await tester.tap(find.byKey(const Key('filter-open')));
+    await tester.pumpAndSettle();
+
+    expect(icon(Icons.schedule_rounded), findsOneWidget);
+    expect(icon(Icons.check_circle_rounded), findsNothing);
   });
 
   testWidgets('searching waits for a pause in typing', (tester) async {

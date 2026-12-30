@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -17,6 +18,7 @@ import '../../features/catalog/presentation/store_list_screen.dart';
 import '../../features/catalog/presentation/store_screen.dart';
 import '../../features/diagnostics/presentation/diagnostics_screen.dart';
 import '../../features/home/home_screen.dart';
+import '../navigation/app_shell.dart';
 import '../../features/notifications/presentation/notifications_screen.dart';
 import '../../features/order/presentation/order_detail_screen.dart';
 import '../../features/order/presentation/orders_screen.dart';
@@ -50,8 +52,9 @@ abstract final class AppRoutes {
 /// Decides where the user must be, given the session. Pure, so it is easy to test.
 /// Returns null to stay on [location].
 ///
-/// With [guestBrowsing] (customer app) the home and the stores can be seen
-/// without an account; signing in is asked only when it is needed.
+/// With [guestBrowsing] (customer app) the bottom-bar tabs and the stores can
+/// be seen without an account; signing in is asked only when it is needed
+/// (the tabs themselves invite the visitor to sign in).
 String? sessionRedirect(
   SessionState session,
   String location, {
@@ -67,6 +70,8 @@ String? sessionRedirect(
               (guestBrowsing &&
                   (location == AppRoutes.home ||
                       location == AppRoutes.cart ||
+                      location == AppRoutes.orders ||
+                      location == AppRoutes.account ||
                       location.startsWith('${AppRoutes.storePrefix}/')))
           ? null
           : AppRoutes.login,
@@ -77,7 +82,13 @@ String? sessionRedirect(
   };
 }
 
+StatefulShellBranch _branch(String path, Widget screen) => StatefulShellBranch(
+  routes: [GoRoute(path: path, builder: (context, state) => screen)],
+);
+
 final appRouterProvider = Provider<GoRouter>((ref) {
+  final isCustomer = ref.read(appFlavorProvider) == AppFlavor.cliente;
+
   // Tells go_router to re-run `redirect` whenever the session changes.
   final refresh = ValueNotifier<int>(0);
   ref.listen<SessionState>(sessionControllerProvider, (_, _) => refresh.value++);
@@ -95,32 +106,27 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.splash,
         builder: (context, state) => const SplashScreen(),
       ),
-      GoRoute(
-        path: AppRoutes.home,
-        // Customers start on the stores; couriers on their own home.
-        builder: (context, state) => ref.read(appFlavorProvider) == AppFlavor.cliente
-            ? const StoreListScreen()
-            : const CourierGate(),
-      ),
-      GoRoute(
-        path: AppRoutes.activeDelivery,
-        builder: (context, state) => const ActiveDeliveryScreen(),
-      ),
-      GoRoute(
-        path: AppRoutes.earnings,
-        builder: (context, state) => const EarningsScreen(),
-      ),
-      GoRoute(
-        path: AppRoutes.cart,
-        builder: (context, state) => const CartScreen(),
+      // The four tabs of the bottom bar. Each keeps its own state.
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) =>
+            AppShell(navigationShell: navigationShell),
+        branches: isCustomer
+            ? [
+                _branch(AppRoutes.home, const StoreListScreen()),
+                _branch(AppRoutes.orders, const OrdersScreen()),
+                _branch(AppRoutes.cart, const CartScreen()),
+                _branch(AppRoutes.account, const HomeScreen()),
+              ]
+            : [
+                _branch(AppRoutes.home, const CourierGate()),
+                _branch(AppRoutes.activeDelivery, const ActiveDeliveryScreen()),
+                _branch(AppRoutes.earnings, const EarningsScreen()),
+                _branch(AppRoutes.account, const HomeScreen()),
+              ],
       ),
       GoRoute(
         path: AppRoutes.checkout,
         builder: (context, state) => const CheckoutScreen(),
-      ),
-      GoRoute(
-        path: AppRoutes.orders,
-        builder: (context, state) => const OrdersScreen(),
       ),
       GoRoute(
         path: AppRoutes.notifications,
@@ -140,10 +146,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.addressNew,
         builder: (context, state) => const AddressFormScreen(),
-      ),
-      GoRoute(
-        path: AppRoutes.account,
-        builder: (context, state) => const HomeScreen(),
       ),
       GoRoute(
         path: '${AppRoutes.storePrefix}/:id',

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -26,7 +28,7 @@ class NotificationsScreen extends ConsumerWidget {
     }
 
     if (n.orderId != null) {
-      router.push('${AppRoutes.orders}/${n.orderId}');
+      unawaited(router.push('${AppRoutes.orders}/${n.orderId}'));
     } else if (n.type == 'offer_received') {
       router.go(AppRoutes.home);
     }

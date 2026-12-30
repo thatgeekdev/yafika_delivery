@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/session/session_controller.dart';
+import '../data/application_repository.dart';
 import '../data/courier_models.dart';
 import '../data/courier_repository.dart';
 
@@ -59,3 +61,14 @@ class UrlPhoneLauncher implements PhoneLauncher {
 }
 
 final phoneLauncherProvider = Provider<PhoneLauncher>((ref) => UrlPhoneLauncher());
+
+/// Whether the courier is approved: only then the app shows the bottom bar.
+///
+/// The role is given when the application is approved, so it settles the
+/// question without a request; otherwise the application itself is asked.
+final courierApprovedProvider = Provider<bool>((ref) {
+  final session = ref.watch(sessionControllerProvider);
+  if (session is SignedIn && session.user.hasRole('entregador')) return true;
+
+  return ref.watch(courierApplicationProvider).valueOrNull?.isApproved ?? false;
+});
